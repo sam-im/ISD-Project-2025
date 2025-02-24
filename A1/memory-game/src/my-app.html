@@ -1,1 +1,13 @@
-<div class="message">${message}</div>
+<import from="./views/card"></import>
+
+<button click.trigger="generate()">Start</button>
+<div class="grid">
+  <card repeat.for="c of cards"
+        symbol.bind="c.symbol"
+        visible.bind="c.visible"
+        click.trigger="showCard(c)">
+  </card>
+</div>
+<div>
+  <h2>Misses: ${scoreCounter.misses}</h2>
+</div>
