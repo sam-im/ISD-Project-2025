@@ -7,11 +7,13 @@ const symbols: string[] = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 @inject(ScoreCounter)
 export class MyApp {
     public cards: Card[];
+    public progress: number = 0; // 0..100
     constructor(private scoreCounter: ScoreCounter) {}
 
     public generate(): void {
         this.cards = [];
         this.scoreCounter.reset();
+        this.progress = 0;
         for (let s of symbols) {
             const card1: Card = {symbol: s, visible: true, matched: false};
             const card2: Card = {symbol: s, visible: true, matched: false};
@@ -40,6 +42,7 @@ export class MyApp {
             selected.matched = true;
             candidate.matched = true;
             selected.visible = true;
+            this.progress = this.getProgress();
         } else if (candidate && candidate.symbol !== selected.symbol) {
             selected.visible = false;
             candidate.visible = false;
@@ -47,5 +50,11 @@ export class MyApp {
         } else {
             selected.visible = true;
         }
+    }
+
+    getProgress(): number {
+        const matched = this.cards.filter(c => c.matched).length;
+        const total = this.cards.length;
+        return (matched / total) * 100;
     }
 }
