@@ -13,6 +13,9 @@ su - postgres -c "psql -c \"CREATE DATABASE api;\""
 
 # set up network and authentication
 su - postgres -c "echo \"listen_addresses = '0.0.0.0'\" >> /etc/postgresql/15/main/postgresql.conf"
+# for homeserver
 su - postgres -c "echo \"host api postgres 10.82.85.0/24 scram-sha-256\" >> /etc/postgresql/15/main/pg_hba.conf"
+# for localhost
+su - postgres -c "echo \"host api postgres 10.34.220.0/24 scram-sha-256\" >> /etc/postgresql/15/main/pg_hba.conf"
 
 systemctl restart postgresql
