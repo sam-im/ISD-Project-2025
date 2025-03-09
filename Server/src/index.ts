@@ -1,11 +1,13 @@
-import express, { Request, Response } from 'express';
-const app = express();
-const port: number = 3000;
+import express from 'express';
 
-app.get('/', (req: Request, res: Response) => {
-  res.send('Hello World!');
-});
+import { server_conf } from './environments/env';
+import routers from './routes';
+
+const app = express();
+const port = server_conf.port;
+
+app.use(routers);
 
 app.listen(port, () => {
-  console.log(`Example app listening on port ${port}`);
+  console.log(`Listening on port ${port}`);
 });
