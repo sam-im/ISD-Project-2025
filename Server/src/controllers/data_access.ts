@@ -2,9 +2,16 @@ import { Pool } from 'pg';
 import { db_conf } from '../environments/env';
 
 class DataAccess {
-    pool: Pool;
+    private static instance: Pool;
 
-    constructor() {
-        this.pool = new Pool(db_conf);
+    private constructor() {}
+
+    static getInstance(): Pool {
+        if (!DataAccess.instance) {
+            DataAccess.instance = new Pool(db_conf);
+        }
+        return DataAccess.instance;
     }
 }
+
+export default DataAccess.getInstance();
