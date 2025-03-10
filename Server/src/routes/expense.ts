@@ -1,6 +1,7 @@
-import { Router } from 'express';
+import { Router, Request, Response } from 'express';
+import { getExpenses } from '../controllers/expense_data';
 
-class Expense {
+export class Expense {
     router: Router;
 
     constructor() {
@@ -10,18 +11,19 @@ class Expense {
 
     init() {
         this.router.route('/expenses')
-            .get((_req, _res) => { this.getExpenses() });
+            .get((req, res) => { this.readExpenses(req, res) });
         this.router.route('/expense/:id')
-            .post((_req, _res) => { this.createExpense() })
-            .put((_req, _res) => { this.updateExpense() })
-            .delete((_req, _res) => { this.deleteExpense() });
-
+            .post((req, res) => { this.createExpense(req, res) })
+            .put((req, res) => { this.updateExpense(req, res) })
+            .delete((req, res) => { this.deleteExpense(req, res) });
     }
 
-    getExpenses() {}
-    createExpense() {}
-    updateExpense() {}
-    deleteExpense() {}
+    readExpenses(_req: Request, res: Response) {
+        getExpenses().then(r => res.json(r));
+    }
+    createExpense(_req: Request, _res: Response) {}
+    updateExpense(_req: Request, _res: Response) {}
+    deleteExpense(_req: Request, _res: Response) {}
 }
 
 export default new Expense().router;

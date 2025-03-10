@@ -8,6 +8,7 @@ class DataAccess {
 
     static getInstance(): Pool {
         if (!DataAccess.instance) {
+            console.log('Database pool created.')
             DataAccess.instance = new Pool(db_conf);
         }
         return DataAccess.instance;

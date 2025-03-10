@@ -6,10 +6,10 @@ class RootLevel {
 
     constructor() {
         this.router = Router();
-        this.init_routers();
+        this.init();
     }
 
-    init_routers() {
+    init() {
         this.router.use('/api', expenseRouter);
     }
 }
