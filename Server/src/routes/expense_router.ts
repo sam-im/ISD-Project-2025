@@ -28,11 +28,9 @@ export class ExpenseRouter {
     }
 
     createExpense(req: Request, res: Response) {
-        const { amount, currency, date } = req.body;
+        const { date, amount } = req.body;
 
-        // TODO validation
-
-        let prom = insertExpense(amount, currency, date);
+        let prom = insertExpense(date, amount);
         prom.then(() => {
             res.status(201).send();
         }).catch(err => {
@@ -43,9 +41,9 @@ export class ExpenseRouter {
 
     updateExpense(req: Request, res: Response) {
         const uuid = req.params.id;
-        const { amount, currency, date } = req.body;
+        const { date, amount } = req.body;
 
-        let expense: IExpense = new Expense(uuid, amount, currency, date);
+        let expense: IExpense = new Expense(uuid, date, amount);
 
         let prom = updateExpense(expense);
         prom.then(() => {
@@ -58,6 +56,7 @@ export class ExpenseRouter {
 
     deleteExpense(req: Request, res: Response) {
         const uuid = req.params.id;
+
         let prom = deleteExpense(uuid);
         prom.then(() => {
             res.status(201).send();

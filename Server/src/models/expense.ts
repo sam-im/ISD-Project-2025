@@ -3,22 +3,19 @@ import { IExpense } from "./i_expense";
 export class Expense implements IExpense {
     uuid: string;
     amount: number;
-    currency: string;
-    date: string;
+    date: Date;
 
-    constructor(uuid: string, amount: number, currency: string, date: string) {
+    constructor(uuid: string, date: Date, amount: number) {
         this.uuid = uuid;
-        this.amount = amount;
-        this.currency = currency;
         this.date = date;
+        this.amount = amount;
     }
 
     static fromRow(row: any): Expense {
         return new Expense(
-            row.uuid,
+            row.id,
+            row.date,
             row.amount,
-            row.currency,
-            row.date
         );
     }
 }

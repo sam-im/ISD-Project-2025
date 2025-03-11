@@ -12,11 +12,19 @@ export const getExpenses = async (): Promise<Expense[]> => {
     return expenses;
 }
 
-export const insertExpense = async (amount: number, currency: string, date: string) => {
+export const insertExpense = async (date: Date | null, amount: number) => {
     const client = await Pool.connect();
 
-    const query = 'INSERT INTO expense (amount, currency, date) VALUES ($1, $2, $3);';
-    const params = [amount, currency, date];
+    let query: string;
+    let params: any[];
+
+    if (date) {
+        query = 'INSERT INTO expense (date, amount) VALUES ($1, $2);';
+        params = [date, amount];
+    } else {
+        query = 'INSERT INTO expense (amount) VALUES ($1);';
+        params = [amount];
+    }
     await client.query(query, params);
 
     client.release();
@@ -25,8 +33,8 @@ export const insertExpense = async (amount: number, currency: string, date: stri
 export const updateExpense = async (expense: IExpense) => {
     const client = await Pool.connect();
 
-    const query = 'UPDATE expense SET amount = $1, currency = $2, date = $3 WHERE uuid = $4;'
-    const params = [expense.amount, expense.currency, expense.date, expense.uuid];
+    const query = 'UPDATE expense SET date = $1, amount = $2 WHERE id = $3;'
+    const params = [expense.date, expense.amount, expense.uuid];
     await client.query(query, params);
 
     client.release();
@@ -35,7 +43,7 @@ export const updateExpense = async (expense: IExpense) => {
 export const deleteExpense = async (uuid: string) => {
     const client = await Pool.connect();
 
-    const query = 'DELETE FROM expense WHERE uuid = ($1);';
+    const query = 'DELETE FROM expense WHERE id = ($1);';
     const params = [uuid];
     await client.query(query, params);
 
