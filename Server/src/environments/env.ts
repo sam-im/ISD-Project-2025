@@ -7,5 +7,5 @@ export const db_conf = {
 }
 
 export const server_conf = {
-    port: 3000
+    port: 8000
 }
