@@ -1,3 +1,11 @@
+import { ExpensesView } from './views/expenses_view';
+
 export class MyApp {
-  public message = 'Hello World!';
+    static routes = [
+        {
+            path: '',
+            component: ExpensesView,
+            title: 'Expenses'
+        },
+    ];
 }
