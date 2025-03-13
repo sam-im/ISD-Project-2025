@@ -1,0 +1,38 @@
+<template>
+  <div class="create_expense">
+    <input type="date" ref="dateIn">
+    <input type="number" ref="amountIn">
+    <button click.trigger="create(dateIn.value, amountIn.value)">Create</button>
+  </div>
+
+  <button click.trigger="deleteSelected()">Delete Selected</button>
+
+  <table>
+    <thead>
+      <tr>
+        <th><input type="checkbox" change.trigger="toggleAll()"></input><th>
+        <th>UUID</th>
+        <th>Date</th>
+        <th>Amount</th>
+        <th>Edit</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr repeat.for="e of expenses">
+        <td><input type="checkbox" checked.bind="e.is_selected"></input></td>
+        <td><code>${e.uuid}</code></td>
+        <!-- Workaround for in-place editing, I'm not sure if this is the best way. -->
+        <template if.bind="!e.is_updatable">
+          <td>${e.date.toString().split("T")[0]}</td>
+          <td>${e.amount}</td>
+          <td><button click.trigger="e.is_updatable = true">Update</button></td>
+        </template>
+        <template if.bind="e.is_updatable">
+          <td><input type="date" value.bind="e.date.toISOString().split('T')[0]" /></td>
+          <td><input type="number" value.bind="e.amount" /></td>
+          <td><button click.trigger="update(e)">Apply</button></td>
+        </template>
+      </tr>
+    </tbody>
+  </table>
+</template>
