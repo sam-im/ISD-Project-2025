@@ -15,14 +15,16 @@ export class ExpenseCtrl {
         const data = res.json();
         return data;
     }
-    static async update(uuid: string, date: Date, amount: number) {
-        const url = this.url + uuid;
+
+    static async update(e: IExpense) {
+        const url = this.url + e.uuid;
         await fetch(url, {
-            method: 'UPDATE',
+            method: 'PUT',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({date: date, amount: amount})
+            body: JSON.stringify({date: e.date, amount: e.amount})
         });
     }
+
     static async delete(uuid: string) {
         const url = this.url + uuid;
         await fetch(url, {
