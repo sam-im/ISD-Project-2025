@@ -29,6 +29,12 @@ export class ExpensesView {
             );
     }
 
+    delete(e: ExtIExpense) {
+        ExpenseCtrl.delete(e.uuid)
+            .then(() => this.refreshView())
+            .catch(err => console.log(err));
+    }
+
     deleteSelected() {
         const promises = this.expenses
             .filter(e => e.is_selected)
@@ -46,9 +52,13 @@ export class ExpensesView {
     }
 
     update(e: ExtIExpense) {
-        ExpenseCtrl.update(e)
-            .then(() => this.refreshView())
-            .catch(err => console.log(err));
-        e.is_updatable = false;
+        if (e.is_updatable) {
+            ExpenseCtrl.update(e)
+                .then(() => this.refreshView())
+                .catch(err => console.log(err));
+            e.is_updatable = false;
+        } else {
+            e.is_updatable = true;
+        }
     }
 }
