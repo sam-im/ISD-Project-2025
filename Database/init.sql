@@ -10,6 +10,10 @@ CREATE TABLE IF NOT EXISTS _currency(
     _name           text            UNIQUE NOT NULL
 );
 
+-- the currencies will need to be set once here:
+INSERT INTO _currency (_code, _name) VALUES ('chf', 'Swiss Franc');
+INSERT INTO _currency (_code, _name) VALUES ('eur', 'Euro');
+
 CREATE TABLE IF NOT EXISTS _exchange_rate(
     _id             serial          PRIMARY KEY,
     _from_id        integer         NOT NULL,
@@ -82,8 +86,10 @@ CREATE TABLE IF NOT EXISTS _expense(
     _id             uuid            PRIMARY KEY DEFAULT gen_random_uuid (),
     _date           timestamptz     NOT NULL DEFAULT now (),
     _amount         numeric         NOT NULL,
-    _desc           text,
+    -- should currency be optional along with category?
+    _currency       integer,
     _category_id    integer,
+    _desc           text,
     _creation_time  timestamptz     NOT NULL DEFAULT now (),
     CONSTRAINT fk_expense_category
         FOREIGN KEY (_category_id) REFERENCES _category(_id)
