@@ -1,8 +1,8 @@
 export class Category {
     id: number;
     name: string;
+    kind: "user" | "group";
+    ownerId: number;
 }
 
-export interface NewCategory {
-    name: string;
-}
+export type NewCategory = Omit<Category, 'id'>;

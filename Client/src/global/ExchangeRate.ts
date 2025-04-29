@@ -1,9 +1,7 @@
-import { Currency } from "./Currency";
-
 export class ExchangeRate {
     id: number;
-    timestamp: Date;
-    from: Currency;
-    to: Currency;
+    timestamp: string;
+    fromId: number;
+    toId: number;
     rate: number;
 }

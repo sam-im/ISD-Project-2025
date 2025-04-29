@@ -5,7 +5,4 @@ export class Receipt {
     fileName: string;
 }
 
-export interface NewReceipt {
-    mimeType: string;
-    fileName: string;
-}
+export type NewReceipt = Omit<Receipt, 'id' | 'size'>;

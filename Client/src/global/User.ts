@@ -1,14 +1,9 @@
-import { Currency } from "./Currency";
-
 export class User {
     id: number;
     username: string;
-    prefCurrency?: Currency;
+    prefCurrencyId?: number;
 }
 
-export interface NewUser {
-    email: string;
-    username: string;
+export type NewUser = Omit<User, 'id'> & {
     password: string;
-    prefCurrency?: number;
-}
+};
