@@ -1,0 +1,182 @@
+<template>
+  <div class="wrapper">
+    <div class="form-container">
+      <div class="form-row horizontal">
+        <div class="field">
+          <label>Date:</label>
+          <input type="date" value.bind="date">
+        </div>
+        <div class="field">
+          <label>Amount:</label>
+          <input type="number" value.bind="amount">
+        </div>
+        <div class="field">
+          <label>Currency:</label>
+          <select value.bind="currency">
+            <option repeat.for="curr of currencies" model.bind="curr">${curr.name}</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Category:</label>
+          <select value.bind="category">
+            <option repeat.for="cat of categories" model.bind="cat">${cat.name}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row horizontal">
+        <div class="field description-field">
+          <label>Description:</label>
+          <textarea value.bind="description"></textarea>
+        </div>
+        <div class="field files-field">
+          <label>Receipts:</label>
+          <div class="image-list">
+            <template if.bind="receipts">
+              <div class="image-box" repeat.for="file of receipts">
+                <template if.bind="file.endsWith('.pdf')">
+                  <embed src.bind="file" type="application/pdf" />
+                </template>
+                <template else>
+                  <img src.bind="file" />
+                </template>
+              </div>
+            </template>
+            <label class="image-box add-image">
+              <span class="plus">+</span>
+              <input type="file"
+                     files.bind="newFile"
+                     multiple
+                     accept="image/*,application/pdf"
+                     class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button click.trigger="id ? update() : create()">
+          ${expense.id ? 'Update' : 'Create'}
+        </button>
+        <button click.trigger="cancel()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      width: max-content;
+      margin: 2rem auto;
+    }
+
+    .form-container {
+      width: 600px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .form-row.horizontal {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .form-row.horizontal .field {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .field label {
+      margin-bottom: 0.3rem;
+      font-weight: 500;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      padding: 0.4rem;
+      font-size: 1rem;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .field textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .files-field .image-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .image-box {
+      width: 80px;
+      height: 80px;
+      border: 2px dashed #ccc;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .image-box img,
+    .image-box embed {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .add-image {
+      cursor: pointer;
+      background-color: #f9f9f9;
+      transition: background-color 0.2s;
+    }
+
+    .add-image:hover {
+      background-color: #eee;
+    }
+
+    .plus {
+      font-size: 1.5rem;
+      color: #aaa;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .button-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 1rem;
+    }
+
+    .button-row button {
+      padding: 0.6rem 1.2rem;
+      font-size: 1rem;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .button-row button:first-child {
+      background-color: #007bff;
+      color: #fff;
+    }
+
+    .button-row button:last-child {
+      background-color: #6c757d;
+      color: #fff;
+    }
+  </style>
+</template>

@@ -1,0 +1,45 @@
+<template>
+  <div class="categories">
+    <h3>My Categories</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Edit</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><input type="text" value.bind="newName"></td>
+          <td><button click.trigger="create()">New</button></td>
+        </tr>
+        <tr repeat.for="c of categories">
+          <template if.bind="!c.isUpdatable">
+            <td>${c.name}</td>
+            <td>
+              <button click.trigger="update(c)">&#128394;</button>
+              <button click.trigger="delete(c)">&#10060;</button>
+            </td>
+          </template>
+          <template if.bind="c.isUpdatable">
+            <td><input type="text" value.bind="c.name"></td>
+            <td><button click.trigger="update(c)">&#9989;</button></td>
+          </template>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <style>
+    .categories {
+      padding: 1rem;
+      background-color: var(--bg-color);
+      min-height: 100vh;
+    }
+
+    .categories h3 {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+  </style>
+</template>

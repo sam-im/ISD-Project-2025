@@ -1,0 +1,99 @@
+<template>
+    <div class="wrapper">
+        <div class="left-col">
+            <div class="field">
+                <label>Name:</label>
+                <div>
+                    <input type="text" value.bind="name">
+                    <button click.trigger="save()">Save</button>
+                </div>
+            </div>
+            <div class="field">
+                <label>Description:</label>
+                <div>
+                    <input type="text" value.bind="description">
+                    <button click.trigger="save()">Save</button>
+                </div>
+            </div>
+            <div class="field">
+                <label>Invites:</label>
+                <table>
+                    <thead>
+                        <tr>
+                            <th><input type="text" value.bind="newInvite" placeholder="Username"></th>
+                            <th><button click.trigger="invite()">Invite</button></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr repeat.for="invite of invites">
+                            <td>${invite.username}</td>
+                            <td><button click.trigger="cancelInvite(invite)">&#10060;</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="field">
+                <label>Members:</label>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Edit</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr repeat.for="member of members">
+                            <td>${member.username}</td>
+                            <td><button click.trigger="removeMember(member)">&#10060;</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="right-col">
+            <!-- TODO: Find a way to embed the categories view with custom parameters instead of this code duplication -->
+            <table>
+                <thead>
+                    <tr>
+                        <th>Category Name</th>
+                        <th>Edit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><input type="text" value.bind="newCategory"></td>
+                        <td><button click.trigger="createCategory()">New</button></td>
+                    </tr>
+                    <tr repeat.for="c of categories">
+                        <template if.bind="!c.isUpdatable">
+                            <td>${c.name}</td>
+                            <td>
+                                <button click.trigger="updateCategory(c)">&#128394;</button>
+                                <button click.trigger="deleteCategory(c)">&#10060;</button>
+                            </td>
+                        </template>
+                        <template if.bind="c.isUpdatable">
+                            <td><input type="text" value.bind="c.name"></td>
+                            <td><button click.trigger="updateCategory(c)">&#9989;</button></td>
+                        </template>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+<style>
+    .wrapper {
+        margin: auto;
+        margin-top: 2rem;
+        padding: 1rem;
+        max-width: 80%;
+        display: flex;
+        justify-content: center;
+        gap: 2rem;
+        border: 1px solid var(--gray);
+        border-radius: 4px;
+    }
+</style>
+</template>
