@@ -1,12 +1,12 @@
 import { IRouteableComponent, Parameters } from "@aurelia/router";
 import { Auth } from "../resources/Auth";
 import { inject } from "aurelia";
-import { GroupCtrl } from "../resources/group_ctrl";
+import { GroupCtrl } from "../resources/GroupCtrl";
 import { GroupDTO } from "../global/Group";
-import { User } from "../global/User";
+import { User, UserDTO } from "../global/User";
 import { UserCtrl } from "../resources/UserCtrl";
-import { Category, NewCategory } from "../global/Category";
-import { CategoryCtrl } from "../resources/category_ctrl";
+import { NewCategory } from "../global/Category";
+import { CategoryCtrl } from "../resources/CategoryCtrl";
 import { CategoryView } from "./Categories";
 
 @inject(Auth)
@@ -26,9 +26,9 @@ export class GroupView implements IRouteableComponent {
     group: GroupDTO;
     name: string;
     description: string
-    owner: User;
-    members: User[];
-    invites: User[];
+    owner: UserDTO;
+    members: UserDTO[];
+    invites: UserDTO[];
     categories: CategoryView[];
 
     newInvite: string;
@@ -57,12 +57,14 @@ export class GroupView implements IRouteableComponent {
         this.newInvite = "";
         this.refreshView();
     }
-    cancelInvite(invite: User) {
+    cancelInvite(invite: UserDTO) {
         GroupCtrl.uninvite(this.id, invite.id);
         this.refreshView();
     }
 
     save() {}
+
+    removeMember() {}
 
     createCategory() {
         const c: NewCategory = {

@@ -13,8 +13,4 @@ export class CurrencyCtrl {
     static getCurrencies(): Currency[] {
         return this.currencies;
     }
-
-//    static getDefault(): Currency {
-//        return this.currencies.at(0);
-//    }
 }

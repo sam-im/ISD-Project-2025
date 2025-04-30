@@ -1,6 +1,6 @@
-import { CategoryCtrl } from "../resources/category_ctrl";
-import { CurrencyCtrl } from "../resources/currency_ctrl";
-import { ReceiptCtrl } from "../resources/receipt_ctrl";
+import { CategoryCtrl } from "../resources/CategoryCtrl";
+import { CurrencyCtrl } from "../resources/CurrencyCtrl";
+import { ReceiptCtrl } from "../resources/ReceiptCtrl";
 import { Category } from "./Category";
 import { Currency } from "./Currency";
 import { Receipt } from "./Receipt";
@@ -17,23 +17,23 @@ export class Expense {
     kind: "user" | "group";
     ownerId: number;
 
-    static fromDTO(e: ExpenseDTO): Expense {
-        const exp = new Expense();
-        exp.id = e.id;
-        exp.date = new Date(e.date);
-        exp.amount = e.amount;
-        exp.currency = CurrencyCtrl.fromId(e.currencyId);
-        exp.creationTime = new Date(e.creationTime);
-        exp.description = e.description ?? "";
-        exp.category = e.categoryId != null
-            ? CategoryCtrl.read(e.categoryId)
+    static fromDTO(dto: ExpenseDTO): Expense {
+        const e = new Expense();
+        e.id = dto.id;
+        e.date = new Date(dto.date);
+        e.amount = dto.amount;
+        e.currency = CurrencyCtrl.fromId(dto.currencyId);
+        e.creationTime = new Date(dto.creationTime);
+        e.description = dto.description ?? "";
+        e.category = dto.categoryId
+            ? CategoryCtrl.read(dto.categoryId)
             : null;
-        exp.receipts = e.receiptIds
-            ? e.receiptIds.map(id => ReceiptCtrl.fromId(id))
+        e.receipts = dto.receiptIds
+            ? dto.receiptIds.map(id => ReceiptCtrl.fromId(id))
             : [];
-        exp.kind = e.kind;
-        exp.ownerId = e.ownerId;
-        return exp;
+        e.kind = dto.kind;
+        e.ownerId = dto.ownerId;
+        return e;
     }
 
     toDTO(): ExpenseDTO {
@@ -46,7 +46,6 @@ export class Expense {
             kind: this.kind,
             ownerId: this.ownerId
         };
-
         if (this.description) {
             dto.description = this.description;
         }
@@ -56,7 +55,6 @@ export class Expense {
         if (this.receipts && this.receipts.length > 0) {
             dto.receiptIds = this.receipts.map(r => r.id);
         }
-
         return dto;
     }
 }

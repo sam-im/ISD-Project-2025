@@ -1,5 +1,5 @@
 import { IRouter } from "@aurelia/router";
-import { observable, resolve, singleton } from "aurelia";
+import { resolve, singleton } from "aurelia";
 
 @singleton
 export class Auth {

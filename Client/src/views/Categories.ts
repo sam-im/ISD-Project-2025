@@ -1,5 +1,5 @@
 import { Category, NewCategory } from "../global/Category";
-import { CategoryCtrl } from "../resources/category_ctrl";
+import { CategoryCtrl } from "../resources/CategoryCtrl";
 import { inject } from "aurelia";
 import { Auth } from "../resources/Auth";
 import { IRouteableComponent } from "@aurelia/router";

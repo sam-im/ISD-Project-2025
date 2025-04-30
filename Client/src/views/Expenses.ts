@@ -1,9 +1,9 @@
 import { Category } from "../global/Category";
 import { Currency } from "../global/Currency";
 import { Expense, NewExpenseDTO } from "../global/Expense";
-import { CategoryCtrl } from "../resources/category_ctrl";
-import { CurrencyCtrl } from "../resources/currency_ctrl";
-import { ExpenseCtrl } from "../resources/expense_ctrl";
+import { CategoryCtrl } from "../resources/CategoryCtrl";
+import { CurrencyCtrl } from "../resources/CurrencyCtrl";
+import { ExpenseCtrl } from "../resources/ExpenseCtrl";
 
 import { Auth } from "../resources/Auth";
 import { inject } from "aurelia";

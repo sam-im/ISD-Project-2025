@@ -2,7 +2,7 @@ import { inject, resolve } from "aurelia";
 import { Auth } from "../resources/Auth";
 import { IRouteableComponent, IRouter } from "@aurelia/router";
 import { Group } from "../global/Group";
-import { GroupCtrl } from "../resources/group_ctrl";
+import { GroupCtrl } from "../resources/GroupCtrl";
 
 @inject(Auth)
 export class Groups implements IRouteableComponent {

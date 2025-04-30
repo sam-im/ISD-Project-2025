@@ -1,13 +1,13 @@
 import { Category } from "../global/Category";
 import { Currency } from "../global/Currency";
-import { CategoryCtrl } from "../resources/category_ctrl";
-import { CurrencyCtrl } from "../resources/currency_ctrl";
+import { CategoryCtrl } from "../resources/CategoryCtrl";
+import { CurrencyCtrl } from "../resources/CurrencyCtrl";
 
 import { inject } from "aurelia";
 import { Auth } from "../resources/Auth";
 import { IRouteableComponent, Parameters } from "@aurelia/router";
 import { Expense, ExpenseDTO } from "../global/Expense";
-import { ExpenseCtrl } from "../resources/expense_ctrl";
+import { ExpenseCtrl } from "../resources/ExpenseCtrl";
 
 @inject(Auth)
 export class ExpenseView implements IRouteableComponent {
