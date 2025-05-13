@@ -10,6 +10,7 @@ export class Auth {
     passwordField: string = "test";
 
     isLoggedIn: boolean = false;
+    // fix after auth
     user: User = { id: 1, username: 'test', prefCurrency: null };
 
     constructor() {

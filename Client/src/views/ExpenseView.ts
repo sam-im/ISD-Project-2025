@@ -6,7 +6,7 @@ import { CurrencyCtrl } from "../resources/CurrencyCtrl";
 import { inject } from "aurelia";
 import { Auth } from "../resources/Auth";
 import { IRouteableComponent, Parameters } from "@aurelia/router";
-import { Expense, ExpenseDTO } from "../global/Expense";
+import { Expense } from "../global/Expense";
 import { ExpenseCtrl } from "../resources/ExpenseCtrl";
 
 @inject(Auth)
@@ -17,10 +17,10 @@ export class ExpenseView implements IRouteableComponent {
         } else { return '/login'; }
     }
 
-    loading(params: Parameters) {
+    async loading(params: Parameters) {
         const id = params.id as string;
 
-        const expense: ExpenseDTO = ExpenseCtrl.read(id);
+        const expense: Expense = ExpenseCtrl.read(id);
         this.expense = Expense.fromDTO(expense);
 
         this.id = this.expense.id;

@@ -16,7 +16,7 @@
     <div class="nav-right">
       <template if.bind="auth.isLoggedIn">
         <button><a href="/categories">Categories</a></button>
-        <button>Settings</button>
+        <button><a href="/settings">Settings</a></button>
         <button click.trigger="logout()">Logout</button>
       </template>
       <template if.bind="!auth.isLoggedIn">

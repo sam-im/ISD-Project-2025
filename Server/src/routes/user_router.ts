@@ -1,6 +1,6 @@
 import { Router, Request, Response } from 'express';
-import { newUserFromBody } from '../models/user';
-import { selectUser, insertUser } from '../controllers/user_data';
+import { newUserFromBody, User } from '../models/user';
+import { selectUser, insertUser, updateUser } from '../controllers/user_data';
 
 export class UserRouter {
     router: Router;
@@ -9,11 +9,29 @@ export class UserRouter {
         this.router = Router();
         this.router.route('/users')
             .post((req, res) => { this.createUser(req, res) });
-        this.router.route('/user/:id')
-            .get((req, res) => { this.selectUser(req, res) });
+        this.router.route('/user/:username')
+            .get((req, res) => this.selectUser(req, res))
+            .put((req, res) => this.updateUser(req, res));
     }
 
-    createUser(req: Request, res: Response ) {
+    updateUser(req: Request, res: Response) {
+        const u = User.fromReq(req);
+
+        if (!u) {
+            res.status(400).send();
+            return;
+        }
+
+        const prom = updateUser(u);
+        prom.then(() => {
+            res.status(200).send();
+        }).catch(err => {
+            console.log(err);
+            res.status(500).send();
+        });
+    }
+
+    createUser(req: Request, res: Response) {
         const newU = newUserFromBody(req);
 
         if (!newU) {

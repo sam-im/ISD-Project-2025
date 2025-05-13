@@ -5,6 +5,7 @@ import { ExpenseView } from './views/ExpenseView';
 import { GroupView } from './views/GroupView';
 import { Groups } from './views/Groups';
 import { Register } from './views/Register';
+import { Settings } from './views/Settings';
 
 export class MyApp {
     static routes = [
@@ -52,6 +53,11 @@ export class MyApp {
             path: 'groups',
             component: Groups,
             title: 'My Groups'
+        },
+        {
+            path: 'settings',
+            component: Settings,
+            title: 'User Settings'
         }
     ];
 }

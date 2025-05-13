@@ -16,6 +16,25 @@ export class User {
     static fromRow(r: QueryResultRow): User {
         return new User(r._id, r._username, r._currency);
     }
+
+    static fromReq(req: Request): User | null {
+        const {
+            id,
+            username,
+            prefCurrency
+        } = req.body;
+
+        if (!isNaN(id)
+            && typeof(username) === 'string'
+        ) {
+            return {
+                id,
+                username,
+                prefCurrency
+            }
+        }
+        return null;
+    }
 }
 
 export type NewUser = Omit<User, 'id' | 'prefCurrency'> & {
