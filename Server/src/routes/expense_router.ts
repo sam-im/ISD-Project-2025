@@ -1,7 +1,6 @@
 import { Router, Request, Response } from 'express';
-import { getExpenses, insertExpense, updateExpense, deleteExpense } from '../controllers/expense_data';
-import { IExpense } from '../models/i_expense';
-import { Expense } from '../models/expense';
+import { selectExpenses, insertExpense, updateExpense, deleteExpense, selectExpense } from '../controllers/expense_data';
+import { Expense, newExpenseFromBody} from '../models/expense';
 
 export class ExpenseRouter {
     router: Router;
@@ -9,60 +8,119 @@ export class ExpenseRouter {
     constructor() {
         this.router = Router();
 
-        this.router.route('/expenses')
-            .get((req, res) => { this.readExpenses(req, res) })
-            .post((req, res) => { this.createExpense(req, res) });
-        this.router.route('/expenses/:id')
+        this.router.route('/expense/:id')
+            .get((req, res) => { this.readExpense(req, res) })
             .put((req, res) => { this.updateExpense(req, res) })
             .delete((req, res) => { this.deleteExpense(req, res) });
+        this.router.route('/expenses/:kind/:owner_id')
+            .get((req, res) => { this.readExpenses(req, res) })
+            .post((req, res) => { this.createExpense(req, res) });
     }
 
-    readExpenses(_req: Request, res: Response) {
-        let prom = getExpenses();
-        prom.then(result => {
-            res.status(200).json(result);
-        }).catch(error => {
-            console.log(error);
+    createExpense(req: Request, res: Response) {
+        let { kind, owner_id } = req.params;
+
+        const newE = newExpenseFromBody(req);
+
+        if ((kind !== "user" && kind !== 'group')
+            || isNaN(Number.parseInt(owner_id))
+            || !newE)
+        {
+            res.status(400).send();
+            return;
+        }
+
+        const prom = insertExpense(newE, kind, Number.parseInt(owner_id));
+        prom.then(id => {
+            if (id) {
+                res.status(201).json(id);
+                return;
+            }
+            res.status(409).send();
+        }).catch(err => {
+            console.log(err);
             res.status(500).send();
         });
     }
 
-    createExpense(req: Request, res: Response) {
-        const { date, amount } = req.body;
+    readExpenses(req: Request, res: Response) {
+        const kind = req.params.kind;
+        const id = Number.parseInt(req.params.owner_id)
 
-        let prom = insertExpense(date, amount);
-        prom.then(() => {
-            res.status(201).send();
+        if (!(kind === 'user' || kind === 'group')
+            || isNaN(id))
+        {
+            res.status(400).send();
+            return;
+        }
+
+        const prom = selectExpenses(kind, id);
+        prom.then(result => {
+            if (result) {
+                res.status(200).json(result);
+            } else {
+                res.status(404).send();
+            }
         }).catch(err => {
             console.log(err);
-            res.status(401).send(err.toString());
+            res.status(500).send();
+        });
+    }
+
+    readExpense(req: Request, res: Response) {
+        const id = req.params.id;
+        if (!id) {
+            res.status(400).send();
+            return;
+        }
+
+        const prom = selectExpense(id);
+        prom.then(result => {
+            if (result) {
+                res.status(200).json(result);
+            } else {
+                res.status(404).send();
+            }
+        }).catch(err => {
+            console.log(err);
+            res.status(500).send();
         });
     }
 
     updateExpense(req: Request, res: Response) {
-        const uuid = req.params.id;
-        const { date, amount } = req.body;
+        let e = Expense.fromReq(req);
 
-        let expense: IExpense = new Expense(uuid, date, amount);
+        if (!e) {
+            res.status(400).send();
+            return;
+        }
 
-        let prom = updateExpense(expense);
+        let prom = updateExpense(e);
         prom.then(() => {
             res.status(204).send();
         }).catch(error => {
             console.log(error);
-            res.status(400).send(error.toString());
+            res.status(500).send(error.toString());
         });
     }
 
     deleteExpense(req: Request, res: Response) {
-        const uuid = req.params.id;
+        const id = req.params.id;
+        if (!id) {
+            res.status(400).send();
+            return;
+        }
 
-        let prom = deleteExpense(uuid);
-        prom.then(() => {
-            res.status(201).send();
+        let prom = deleteExpense(id);
+        prom.then(result => {
+            if (result) {
+                res.status(200).send();
+            } else {
+                res.status(404).send();
+            }
         }).catch(error => {
             console.log(error);
-            res.status(400).send(error.toString());
+            res.status(500).send(error.toString());
         });
     }
 }

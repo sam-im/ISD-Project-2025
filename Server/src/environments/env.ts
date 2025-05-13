@@ -1,5 +1,5 @@
 export const db_conf = {
-    host: "192.168.1.10",
+    host: "10.247.200.33",
     port: 5432,
     user: "postgres",
     password: "firewalledanyway",
