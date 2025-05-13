@@ -18,7 +18,7 @@
     <button type="button" click.trigger="create()">Create</button>
   </div>
 
-  <div>
+  <div class="expensedashboard">
     <button click.trigger="deleteSelected()">Delete Selected</button>
   </div>
 
@@ -82,7 +82,11 @@
       background-color: var(--bg1);
       border-radius: 0.5rem;
       box-shadow: 0 1px 3px var(--gray);
-      margin: 1em;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      width: 60%;
+      margin: 1em auto;
     }
     .newexpensebar + div {
       display: flex;
@@ -90,8 +94,24 @@
       padding: 0 1rem;
       margin-bottom: 0.5rem;
     }
-    .expense-table table {
-      width: calc(100% - 2rem);
+
+    .expense-table {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      width: 80%;
+      margin: 1em auto;
+    }
+
+    .expensedashboard {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    .expensedashboard button {
+      margin: 1em auto;
     }
   </style>
 </template>

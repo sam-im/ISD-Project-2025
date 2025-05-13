@@ -1,16 +1,15 @@
 import { Currency } from "../global/Currency";
 
 export class CurrencyCtrl {
-    static currencies: Currency[] = [
-        { id: 1, code: "chf", name: "Swiss Franc" },
-        { id: 2, code: "eur", name: "Euro" }
-    ];
+    static url = 'http://localhost:8000/api';
 
-    static fromId(id: number): Currency {
-        return this.currencies.find((c) => c.id == id)
-    }
-
-    static getCurrencies(): Currency[] {
-        return this.currencies;
+    static async readAll(): Promise<Currency[]> {
+        const res = await fetch(`${this.url}/currencies`);
+        if (res.ok) {
+            const data = await res.json();
+            return data.map((c: any) => Currency.fromJson(c))
+        }
+        console.log('error: fetch failed while reading currencies');
+        return [];
     }
 }

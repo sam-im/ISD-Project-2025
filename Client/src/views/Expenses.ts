@@ -1,6 +1,6 @@
 import { Category } from "../global/Category";
 import { Currency } from "../global/Currency";
-import { Expense, NewExpenseDTO } from "../global/Expense";
+import { Expense, NewExpense } from "../global/Expense";
 import { CategoryCtrl } from "../resources/CategoryCtrl";
 import { CurrencyCtrl } from "../resources/CurrencyCtrl";
 import { ExpenseCtrl } from "../resources/ExpenseCtrl";
@@ -23,24 +23,24 @@ export class Expenses implements IRouteableComponent {
         } else { return '/login'; }
     }
 
-    loading(params: Parameters) {
+    async loading(params: Parameters) {
         const id = params.id as string;
         const kind = params.kind as string;
 
         if (kind && id) {
-            this.kind = kind;
+            this.kind = kind as 'user' | 'group';
             this.ownerId = Number.parseInt(id);
         } else {
-            this.kind = "user";
-            this.ownerId = 1;  // TODO: retrieve from Auth
+            this.kind = 'user';
+            this.ownerId = this.auth.userId();
         }
         this.newDate = new Date().toISOString().split('T')[0];
-        this.categories = CategoryCtrl.readAll(this.kind as "user" | "group", this.ownerId);
-        this.currencies = CurrencyCtrl.getCurrencies();
+        this.categories = await CategoryCtrl.readAll(this.kind as 'user' | 'group', this.ownerId);
+        this.currencies = await CurrencyCtrl.readAll();
         this.refreshView();
     }
 
-    kind: string;
+    kind: 'user' | 'group';
     ownerId: number;
 
     // new expense inputs
@@ -65,46 +65,46 @@ export class Expenses implements IRouteableComponent {
 
     refreshView() {
         const data = ExpenseCtrl.readAll(this.kind, this.ownerId);
-        this.expenses = data.map(dto => {
-            const exp = Expense.fromDTO(dto) as ExpenseView;
-            exp.isSelected  = false;
-            exp.isUpdatable = false;
-            exp.prettyDate = exp.date.toISOString().split('T')[0];
-            return exp;
+        data.then(r => {
+            this.expenses = r.map(e => {
+                const exp = e as ExpenseView;
+                exp.isSelected  = false;
+                exp.isUpdatable = false;
+                exp.prettyDate = exp.date.toISOString().split('T')[0];
+                return exp;
+            });
+        }).catch(err => {
+            console.log(err);
         });
     }
 
-    delete(e: ExpenseView) {
-        ExpenseCtrl.delete(e.toDTO());
+    async delete(e: ExpenseView) {
+        await ExpenseCtrl.delete(e);
         this.refreshView();
     }
 
-    deleteSelected() {
-        this.expenses
-            .filter(e => e.isSelected)
-            .map(e => ExpenseCtrl.delete(e.toDTO()));
+    async deleteSelected() {
+        const selectedExpenses = this.expenses.filter(e => e.isSelected);
+        await Promise.all(selectedExpenses.map(e => ExpenseCtrl.delete(e)));
         this.refreshView();
     }
 
-    create() {
-        const e: NewExpenseDTO = {
+    async create() {
+        const e: NewExpense = {
             date: (new Date(this.newDate)).toISOString().split('T')[0],
             amount: this.newAmount,
-            currencyId: this.newCurrency.id,
+            currency: this.newCurrency,
             description: this.newDescription,
-            categoryId: this.newCategory.id,
-            receiptIds: [],
-            kind: this.kind as "user" | "group",
-            ownerId: this.ownerId
+            category: this.newCategory,
         };
-        ExpenseCtrl.create(e);
+        await ExpenseCtrl.create(e, this.kind as "user" | "group", this.ownerId);
         this.refreshView();
     }
 
-    update(e: ExpenseView) {
+    async update(e: ExpenseView) {
         if (e.isUpdatable) {
             e.date = new Date(e.prettyDate);
-            ExpenseCtrl.update(e.toDTO());
+            await ExpenseCtrl.update(e);
             e.isUpdatable = false;
             this.refreshView();
         } else {

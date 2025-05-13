@@ -1,17 +1,23 @@
 import { IRouter } from "@aurelia/router";
 import { resolve, singleton } from "aurelia";
+import { User } from "../global/User";
 
 @singleton
 export class Auth {
     private router: IRouter = resolve(IRouter);
 
-    isLoggedIn: boolean = false;
+    usernameField: string = "test";
+    passwordField: string = "test";
 
-    username: string = "test";
-    password: string = "test";
+    isLoggedIn: boolean = false;
+    user: User = { id: 1, username: 'test', prefCurrency: null };
 
     constructor() {
         this.isLoggedIn = this.isAuthenticated();
+    }
+
+    userId(): number {
+        return this.user.id;
     }
 
     isAuthenticated(): boolean {
@@ -20,7 +26,7 @@ export class Auth {
     }
 
     authenticate(username: string, password: string): boolean {
-        if (this.username === username && this.password === password) {
+        if (this.usernameField === username && this.passwordField === password) {
             localStorage.setItem("jwt", "some jwt");
             this.isLoggedIn = true;
             this.router.load('/');

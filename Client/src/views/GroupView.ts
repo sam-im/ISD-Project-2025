@@ -2,8 +2,8 @@ import { IRouteableComponent, Parameters } from "@aurelia/router";
 import { Auth } from "../resources/Auth";
 import { inject } from "aurelia";
 import { GroupCtrl } from "../resources/GroupCtrl";
-import { GroupDTO } from "../global/Group";
-import { User, UserDTO } from "../global/User";
+import { Group } from "../global/Group";
+import { User } from "../global/User";
 import { UserCtrl } from "../resources/UserCtrl";
 import { NewCategory } from "../global/Category";
 import { CategoryCtrl } from "../resources/CategoryCtrl";
@@ -17,18 +17,18 @@ export class GroupView implements IRouteableComponent {
         } else { return '/login'; }
     }
 
-    loading(params: Parameters) {
+    async loading(params: Parameters) {
         this.id = params.id as number;
         this.refreshView();
     }
 
     id: number;
-    group: GroupDTO;
+    group: Group;
     name: string;
-    description: string
-    owner: UserDTO;
-    members: UserDTO[];
-    invites: UserDTO[];
+    description: string | null;
+    owner: User;
+    members: User[];
+    invites: User[];
     categories: CategoryView[];
 
     newInvite: string;
@@ -36,15 +36,15 @@ export class GroupView implements IRouteableComponent {
 
     constructor(private auth: Auth) {}
 
-    refreshView() {
-        this.group = GroupCtrl.read(this.id);
+    async refreshView() {
+        this.group = await GroupCtrl.read(this.id);
         this.name = this.group.name;
         this.description = this.group.description;
-        this.owner = UserCtrl.read(this.group.ownerId);
-        this.members = this.group.memberIds.map(id => UserCtrl.read(id));
-        this.invites = this.group.inviteIds.map(id => UserCtrl.read(id));
+        this.owner = this.group.owner;
+        this.members = this.group.members;
+        this.invites = this.group.invites;
 
-        const categories = CategoryCtrl.readAll("group", this.owner.id);
+        const categories = await CategoryCtrl.readAll('group', this.id);
         this.categories = categories.map(c => {
             const cat = c as CategoryView;
             cat.isUpdatable = false;
@@ -52,13 +52,13 @@ export class GroupView implements IRouteableComponent {
         });
     }
     invite() {
-        const u = UserCtrl.readWithUsername(this.newInvite);
-        GroupCtrl.invite(this.id, u.id);
-        this.newInvite = "";
+//        const u = UserCtrl.readWithUsername(this.newInvite);
+//        GroupCtrl.invite(this.id, u.id);
+//        this.newInvite = "";
         this.refreshView();
     }
-    cancelInvite(invite: UserDTO) {
-        GroupCtrl.uninvite(this.id, invite.id);
+    cancelInvite(invite: User) {
+//        GroupCtrl.uninvite(this.id, invite.id);
         this.refreshView();
     }
 
@@ -66,20 +66,18 @@ export class GroupView implements IRouteableComponent {
 
     removeMember() {}
 
-    createCategory() {
+    async createCategory() {
         const c: NewCategory = {
             name: this.newCategory,
-            kind: "group" as "user" | "group",
-            ownerId: this.group.ownerId
         };
-        CategoryCtrl.create(c);
+        await CategoryCtrl.create(c, 'group', this.group.id);
         this.newCategory = "";
         this.refreshView();
     }
 
-    updateCategory(c: CategoryView) {
+    async updateCategory(c: CategoryView) {
         if (c.isUpdatable) {
-            CategoryCtrl.update(c)
+            await CategoryCtrl.update(c)
             c.isUpdatable = false;
             this.refreshView();
         } else {
@@ -87,8 +85,8 @@ export class GroupView implements IRouteableComponent {
         }
     }
 
-    deleteCategory(c: CategoryView) {
-        CategoryCtrl.delete(c);
+    async deleteCategory(c: CategoryView) {
+        await CategoryCtrl.delete(c);
         this.refreshView();
     }
 }

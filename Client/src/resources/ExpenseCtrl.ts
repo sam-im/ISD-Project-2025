@@ -1,54 +1,43 @@
-import { ExpenseDTO, NewExpenseDTO } from "../global/Expense";
+import { Expense, NewExpense } from "../global/Expense";
 
 export class ExpenseCtrl {
-    static expenses: ExpenseDTO[] = [
-        {
-            id: "uuid-1",
-            date: "01-01-2025",
-            amount: 2.5,
-            currencyId: 1,
-            categoryId: 1,
-            description: "desc 1",
-            creationTime: "10-10-2000",
-            receiptIds: [],
-            kind: "user",
-            ownerId: 1
+    static url: string = 'http://localhost:8000/api';
+
+    static async create(e: NewExpense, kind: "user" | "group", ownerId: number) {
+        await fetch(`${this.url}/expenses/${kind}/${ownerId}`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(e)
+        });
+    }
+
+    static async read(id: string): Promise<Expense> {
+        // todo
+        return null;
+    }
+
+    static async readAll(kind: string, ownerId: number): Promise<Expense[]> {
+        const res = await fetch(`${this.url}/expenses/${kind}/${ownerId}`);
+        if (res.ok) {
+            const data = await res.json();
+            return data.map((e: any) => Expense.fromJson(e));
+
         }
-    ];
-    static nextId: number = 0;
-
-    static create(e: NewExpenseDTO) {
-        this.nextId = this.nextId + 1;
-        const expense: ExpenseDTO = {
-            id: "uuid-" + this.nextId.toString(),
-            date: e.date,
-            amount: e.amount,
-            currencyId: e.currencyId,
-            creationTime: (new Date).toISOString(),
-            description: e.description,
-            categoryId: e.categoryId,
-            receiptIds: e.receiptIds,
-            kind: e.kind,
-            ownerId: e.ownerId,
-        };
-        this.expenses.push(expense);
+        console.log('fetch failed in Expense.readAll');
+        return [];
     }
 
-    static read(id: string): ExpenseDTO {
-        return this.expenses.find(e => e.id === id);
+    static async update(e: Expense) {
+        await fetch(`${this.url}/expense/${e.id}`, {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(e)
+        });
     }
 
-    static readAll(kind: string, ownerId: number): ExpenseDTO[] {
-        return this.expenses
-            .filter(e => e.kind === kind && e.ownerId === ownerId);
-    }
-
-    static update(e: ExpenseDTO) {
-        const i = this.expenses.findIndex(expense => expense.id === e.id);
-        this.expenses[i] = e;
-    }
-
-    static delete(e: ExpenseDTO) {
-        this.expenses = this.expenses.filter(expenses => expenses.id !== e.id);
+    static async delete(e: Expense) {
+        await fetch(`${this.url}/expense/${e.id}`, {
+            method: 'DELETE'
+        });
     }
 }

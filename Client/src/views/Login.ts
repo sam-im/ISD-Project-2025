@@ -12,12 +12,12 @@ export class Login implements IRouteableComponent {
         }
     }
 
-    username: string;
-    password: string;
+    usernameField: string;
+    passwordField: string;
 
     constructor(private auth: Auth) {}
 
     login() {
-        this.auth.authenticate(this.username, this.password);
+        this.auth.authenticate(this.usernameField, this.passwordField);
     }
 }

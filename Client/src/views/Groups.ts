@@ -1,7 +1,7 @@
 import { inject, resolve } from "aurelia";
 import { Auth } from "../resources/Auth";
 import { IRouteableComponent, IRouter } from "@aurelia/router";
-import { Group } from "../global/Group";
+import { Group, NewGroup } from "../global/Group";
 import { GroupCtrl } from "../resources/GroupCtrl";
 
 @inject(Auth)
@@ -14,11 +14,27 @@ export class Groups implements IRouteableComponent {
         } else { return '/login'; }
     }
 
+    async loading() {
+        await this.refreshView();
+    }
+
+    newName: string;
+    newDescription: string;
     groups: Group[];
 
-    constructor(private auth: Auth) {
-        const groups = GroupCtrl.readAll();
-        this.groups = groups.map(g => Group.fromDTO(g));
+    constructor(private auth: Auth) {}
+
+    async refreshView() {
+        this.newName = "";
+        this.newDescription = "";
+        const groups = await GroupCtrl.readAll(this.auth.userId());
+        this.groups = groups.map(g => Group.fromJson(g));
+    }
+
+    async create() {
+        const ng: NewGroup = { name: this.newName, description: this.newDescription };
+        await GroupCtrl.create(ng, this.auth.userId());
+        this.refreshView();
     }
 
     expenses(g: Group) {

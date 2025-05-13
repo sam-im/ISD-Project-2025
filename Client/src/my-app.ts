@@ -4,6 +4,7 @@ import { Categories } from './views/Categories';
 import { ExpenseView } from './views/ExpenseView';
 import { GroupView } from './views/GroupView';
 import { Groups } from './views/Groups';
+import { Register } from './views/Register';
 
 export class MyApp {
     static routes = [
@@ -11,6 +12,11 @@ export class MyApp {
             path: 'login',
             component: Login,
             title: 'Login'
+        },
+        {
+            path: 'register',
+            component: Register,
+            title: 'Register'
         },
         {
             path: '',
@@ -21,6 +27,11 @@ export class MyApp {
             path: 'expenses/:kind/:id',
             component: Expenses,
             title: 'Expenses'
+        },
+        {
+            path: 'categories/:kind/:id',
+            component: Categories,
+            title: 'Categories'
         },
         {
             path: 'categories',

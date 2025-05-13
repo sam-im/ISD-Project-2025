@@ -30,7 +30,7 @@ export class ExpenseView implements IRouteableComponent {
         this.category = this.expense.category;
         this.description = this.expense.description;
 
-        this.currencies = CurrencyCtrl.getCurrencies();
+        this.currencies = CurrencyCtrl.readCurrencies();
         this.categories = CategoryCtrl.readAll(this.expense.kind, this.expense.ownerId);
         this.receipts = [];
     }

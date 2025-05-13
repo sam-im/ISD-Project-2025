@@ -2,7 +2,7 @@ import { Category, NewCategory } from "../global/Category";
 import { CategoryCtrl } from "../resources/CategoryCtrl";
 import { inject } from "aurelia";
 import { Auth } from "../resources/Auth";
-import { IRouteableComponent } from "@aurelia/router";
+import { IRouteableComponent, Parameters } from "@aurelia/router";
 
 export interface CategoryView extends Category {
     isUpdatable: boolean;
@@ -16,40 +16,66 @@ export class Categories implements IRouteableComponent {
         } else { return '/login'; }
     }
 
-    kind: "user" | "group" = "user";
-    ownerId: number = 1;
+    async loading(params: Parameters) {
+        const kind = params.kind as string;
+        const id = params.id as string;
+
+        if (kind && id) {
+            this.kind = kind as 'user' | 'group';
+            this.ownerId = Number.parseInt(id);
+        } else {
+            this.kind = 'user';
+            this.ownerId = this.auth.userId();
+        }
+
+        this.newName = "";
+        this.refreshView();
+    }
+
+    kind: "user" | "group";
+    ownerId: number;
 
     newName: string;
     categories: CategoryView[];
 
-    constructor(private auth: Auth) {
-        this.newName = "";
-        this.refreshView();
-    }
+    constructor(private auth: Auth) {}
 
     refreshView() {
         const data = CategoryCtrl.readAll(this.kind, this.ownerId);
-        this.categories = data.map(c => {
-            const cat = c as CategoryView;
-            cat.isUpdatable = false;
-            return cat;
+        data.then(r => {
+            this.categories = r.map(c => {
+                const cat = c as CategoryView;
+                cat.isUpdatable = false;
+                return cat;
+            });
+            this.categories = this.categories.sort((c1, c2) => {
+                const lhs = c1.name.toLowerCase().charAt(0);
+                const rhs = c2.name.toLowerCase().charAt(0);
+                if (lhs > rhs) {
+                    return -1;
+                } else if (lhs < rhs) {
+                    return 1;
+                } else {
+                    return 0;
+                }
+            });
+        }).catch(err => {
+            console.log(err);
         });
     }
 
-    create() {
+    async create() {
         const c: NewCategory = {
             name: this.newName,
-            kind: this.kind as "user" | "group",
-            ownerId: this.ownerId
         };
         this.newName = "";
-        CategoryCtrl.create(c);
+        CategoryCtrl.create(c, this.kind, this.ownerId);
         this.refreshView();
     }
 
-    update(c: CategoryView) {
+    async update(c: CategoryView) {
         if (c.isUpdatable) {
-            CategoryCtrl.update(c)
+            await CategoryCtrl.update(c)
             c.isUpdatable = false;
             this.refreshView();
         } else {
@@ -57,8 +83,8 @@ export class Categories implements IRouteableComponent {
         }
     }
 
-    delete(c: CategoryView) {
-        CategoryCtrl.delete(c);
+    async delete(c: CategoryView) {
+        await CategoryCtrl.delete(c);
         this.refreshView();
     }
 }

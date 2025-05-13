@@ -1,25 +1,38 @@
-import { GroupDTO } from "../global/Group";
+import { Group, NewGroup } from "../global/Group";
 
 export class GroupCtrl {
-    static groups: GroupDTO[] = [
-        {id: 1, name: "group one", ownerId: 1, memberIds: [2], inviteIds: []},
-        {id: 2, name: "group two", ownerId: 1, memberIds: [], inviteIds: [2]},
-    ];
+    static url: string = 'http://localhost:8000/api';
 
-    static readAll(): GroupDTO[] {
-        return this.groups;
+    static async create(ng: NewGroup, ownerId: number) {
+        await fetch(`${this.url}/groups/${ownerId}`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(ng)
+        });
     }
 
-    static read(id: number): GroupDTO {
-        return this.groups.find(g => g.id == id);
+    static async readAll(ownerId: number): Promise<Group[]> {
+        const res = await fetch(`${this.url}/groups/${ownerId}`);
+        if (res.ok) {
+            const data = await res.json();
+            return data.map((g: any) => Group.fromJson(g));
+        }
+    }
+
+
+    static async read(id: number): Promise<Group | null> {
+        const res = await fetch(`${this.url}/group/${id}`);
+        if (res.ok) {
+            const data = await res.json();
+            return Group.fromJson(data);
+        }
+        return null;
     }
 
     static invite(id: number, userId: number) {
-        this.groups.find(g => g.id == id).inviteIds.push(userId);
     }
 
     static uninvite(id: number, userId: number) {
-        const group = this.groups.find(g => g.id == id);
-        group.inviteIds = group.inviteIds.filter(id => id != userId);
     }
+
 }

@@ -1,6 +1,12 @@
 <template>
-    <div>
-        <table>
+    <div class="groupsview">
+        <h3>Groups</h3>
+        <div class="newgroupbar">
+            <input type="text" value.bind="newName" placeholder="Name">
+            <input type="text" value.bind="newDescription" placeholder="Description">
+            <button type="button" click.trigger="create()">Create</button>
+        </div>
+        <table class="grouptable">
             <thead>
                 <tr>
                     <th>Name</th>
@@ -24,8 +30,26 @@
     </div>
 
     <style>
-        table {
-            margin-top: 2rem;
+        .groupsview h3 {
+            margin: 1em auto;
+        }
+        .groupsview {
+            display: flex;
+            flex-direction: column;
+        }
+        .groupsview .newgroupbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            padding: 1rem;
+            background-color: var(--bg1);
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px var(--gray);
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            margin: 1em auto;
+            max-width: 40%;
         }
     </style>
 </template>

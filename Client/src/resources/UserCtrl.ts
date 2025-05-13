@@ -1,16 +1,22 @@
-import { UserDTO } from "../global/User";
+import { NewUser, User } from "../global/User";
 
 export class UserCtrl {
-    static users: UserDTO[] = [
-        { id: 1, username: "user1" },
-        { id: 2, username: "user2" }
-    ];
+    static url: string = 'http://localhost:8000/api';
 
-    static read(id: number): UserDTO {
-        return this.users.find(u => u.id === id);
+    static read(id: number): User {
+        return null;
     }
 
-    static readWithUsername(username: string): UserDTO {
-        return this.users.find(u => u.username === username);
+    static readWithUsername(username: string): User {
+        return null;
+    }
+
+    static async createUser(newUser: NewUser): Promise<boolean> {
+        const res = await fetch(`${this.url}/users`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(newUser)
+        });
+        return res.ok;
     }
 }
