@@ -4,4 +4,6 @@ export class Receipt {
     size: number;
 }
 
-export type NewReceipt = Omit<Receipt, 'id' | 'size'>;
+export type NewReceipt = Omit<Receipt, 'id' | 'size'> & {
+    bytes: Uint8Array;
+};

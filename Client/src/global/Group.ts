@@ -1,4 +1,3 @@
-import { UserCtrl } from "../resources/UserCtrl";
 import { User } from "./User";
 
 export class Group {
@@ -9,25 +8,15 @@ export class Group {
     members: User[];
     invites: User[];
 
-    static fromDTO(dto: GroupDTO): Group {
+    static fromJson(j: any): Group {
         const g = new Group();
-        g.id  = dto.id;
-        g.name = dto.name;
-        g.description = dto.description ?? "";
-        g.owner = User.fromDTO(UserCtrl.read(dto.ownerId));
-        g.members = dto.memberIds.map(id => User.fromDTO(UserCtrl.read(id)));
-        g.invites = dto.inviteIds.map(id => User.fromDTO(UserCtrl.read(id)));
+        g.id  = j.id;
+        g.name = j.name;
+        g.description = j.description ?? "";
+        g.owner = User.fromJson(j.owner);
+        g.members = j.members.map((m: any) => User.fromJson(m));
+        g.invites = j.invites.map((i: any) => User.fromJson(i));
         return g;
     }
 }
-
-export interface GroupDTO {
-    id: number;
-    name: string;
-    description?: string;
-    ownerId: number;
-    memberIds: number[];
-    inviteIds: number[];
-}
-
-export type NewGroupDTO = Omit<GroupDTO, 'id' | 'ownerId' | 'memberIds' | 'inviteIds'>;
+export type NewGroup = Omit<Group, 'id' | 'owner' | 'members' | 'invites'>;
