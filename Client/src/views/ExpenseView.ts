@@ -9,6 +9,7 @@ import { IRouteableComponent, Parameters } from "@aurelia/router";
 import { Expense } from "../global/Expense";
 import { ExpenseCtrl } from "../resources/ExpenseCtrl";
 import { Receipt } from "../global/Receipt";
+import { UserCtrl } from "../resources/UserCtrl";
 
 @inject(Auth)
 export class ExpenseView implements IRouteableComponent {
@@ -66,7 +67,11 @@ export class ExpenseView implements IRouteableComponent {
         this.expense.category = this.category;
         this.expense.description = this.description;
         ExpenseCtrl.update(this.expense);
+<<<<<<< Updated upstream
         this.refreshView();
+=======
+        refreshView();
+>>>>>>> Stashed changes
         // TODO add/remove receipt
     }
     back() {}
