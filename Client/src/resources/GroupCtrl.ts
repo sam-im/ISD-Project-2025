@@ -29,6 +29,14 @@ export class GroupCtrl {
         return null;
     }
 
+    static async update(g: Group) {
+        await fetch(`${this.url}/group/${g.id}`, {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(g)
+        });
+    }
+
     static invite(id: number, userId: number) {
     }
 
