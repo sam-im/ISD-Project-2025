@@ -8,6 +8,7 @@ import { Auth } from "../resources/Auth";
 import { IRouteableComponent, Parameters } from "@aurelia/router";
 import { Expense } from "../global/Expense";
 import { ExpenseCtrl } from "../resources/ExpenseCtrl";
+import { Receipt } from "../global/Receipt";
 
 @inject(Auth)
 export class ExpenseView implements IRouteableComponent {
@@ -19,9 +20,9 @@ export class ExpenseView implements IRouteableComponent {
 
     async loading(params: Parameters) {
         const id = params.id as string;
+        const kind = params.kind as 'user' | 'group';
 
-        const expense: Expense = ExpenseCtrl.read(id);
-        this.expense = Expense.fromDTO(expense);
+        const expense: Expense = await ExpenseCtrl.read(id);
 
         this.id = this.expense.id;
         this.date = this.expense.date.toISOString().split('T')[0];
@@ -30,9 +31,9 @@ export class ExpenseView implements IRouteableComponent {
         this.category = this.expense.category;
         this.description = this.expense.description;
 
-        this.currencies = CurrencyCtrl.readCurrencies();
-        this.categories = CategoryCtrl.readAll(this.expense.kind, this.expense.ownerId);
-        this.receipts = [];
+        this.currencies = await CurrencyCtrl.readAll();
+        this.categories = await CategoryCtrl.readAll(kind, this.auth.userId());
+        this.receipts = this.expense.receipts;
     }
 
     expense: Expense;
@@ -43,7 +44,7 @@ export class ExpenseView implements IRouteableComponent {
     currency: Currency;
     category: Category;
     description: string;
-    receipts: File[];
+    receipts: Receipt[];
 
     newFile: File;
 
@@ -52,7 +53,6 @@ export class ExpenseView implements IRouteableComponent {
 
     constructor(private auth: Auth) {}
 
-    create() {}
     update() {}
     back() {}
 }

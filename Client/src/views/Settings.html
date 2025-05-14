@@ -2,8 +2,8 @@
     <div class="settingswrapper">
         <h3>User Settings</h3>
         <div class="field">
-            <label>Preferred Currency</label>
-            <select value.bind="selectedCurrency">
+            <label>Preferred Currency: </label>
+            <select value.bind="selectedCurrency" matcher.bind="compareById">
                 <option model.bind="null">None</option>
                 <option repeat.for="c of currencies" model.bind="c">${c.name}</option>
             </select>
@@ -12,5 +12,13 @@
     </div>
 
     <style>
+     .settingswrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 1em;
+     }
     </style>
 </template>

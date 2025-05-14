@@ -13,21 +13,21 @@ export class Settings implements IRouteableComponent {
             return true;
         } else { return '/login'; }
     }
+
     async loading() {
-        this.refreshView();
+        await this.refreshView();
     }
 
     user: User;
     selectedCurrency: Currency = null;
     currencies: Currency[];
+
     constructor(private auth: Auth) {}
 
     async refreshView() {
-        this.user = await UserCtrl.read(this.auth.user.username);
         this.currencies = await CurrencyCtrl.readAll();
-
-        const userCurrency = this.user.prefCurrency;
-        this.selectedCurrency = this.currencies.find(c => c.id === userCurrency?.id) ?? null;
+        this.user = await UserCtrl.read(this.auth.user.username);
+        this.selectedCurrency = this.currencies.find(c => c.id === this.user.prefCurrency?.id) ?? null;
         console.log(this.user);
     }
 
