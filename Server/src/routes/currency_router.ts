@@ -1,9 +1,9 @@
 import { Request, Response, Router } from "express";
 import { selectCurrencies, selectCurrency } from "../controllers/currency_data";
 
-
 export class CurrencyRouter {
     router: Router;
+
     constructor() {
         this.router = Router();
 

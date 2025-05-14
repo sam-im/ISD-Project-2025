@@ -1,9 +1,13 @@
 import { Receipt } from "../global/Receipt";
 
 export class ReceiptCtrl {
-    static receipts: Receipt[] = [];
+    static url = 'http://localhost:8000/api';
 
-    static fromId(id: string): Receipt {
-        return this.receipts.find(r => r.id === id);
+    static async fromId(r: Receipt): Promise<File | null> {
+        const res = await fetch(`${this.url}/receipt/${r.id}`);
+        if (res.ok) {
+            // TODO
+            return null;
+        }
     }
 }

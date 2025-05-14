@@ -16,7 +16,8 @@ export class ExchangeRateRouter {
         const toId = Number.parseInt(req.params.to);
 
         if (Number.isNaN(fromId)
-            || Number.isNaN(toId)) {
+            || Number.isNaN(toId)
+        ) {
             res.status(400).send();
             return;
         }

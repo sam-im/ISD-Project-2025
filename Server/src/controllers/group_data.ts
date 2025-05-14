@@ -208,7 +208,7 @@ export const updateGroup = async (g: Group): Promise<boolean> => {
             _desc = $3
         WHERE _id = $1;
     `;
-    const res = await executeQuery(query, [g.name, g.description]);
+    const res = await executeQuery(query, [g.id, g.name, g.description]);
     if (res && res.rowCount === 1) {
         return true;
     }

@@ -25,7 +25,6 @@ export class Groups implements IRouteableComponent {
     constructor(private auth: Auth) {}
 
     async refreshView() {
-        console.log('debug');
         this.newName = "";
         this.newDescription = "";
         const groups = await GroupCtrl.readAll(this.auth.userId()) ?? [];

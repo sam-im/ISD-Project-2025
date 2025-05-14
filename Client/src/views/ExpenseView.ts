@@ -37,7 +37,7 @@ export class ExpenseView implements IRouteableComponent {
     description: string;
     receipts: Receipt[];
 
-    newFile: File;
+    newFile: File = null;
 
     currencies: Currency[];
     categories: Category[];
@@ -59,15 +59,21 @@ export class ExpenseView implements IRouteableComponent {
         this.receipts = this.expense.receipts;
     }
 
-    update() {
+    async update() {
         this.expense.date = new Date(this.date);
         this.expense.amount = this.amount;
         this.expense.currency = this.currency;
         this.expense.category = this.category;
         this.expense.description = this.description;
         ExpenseCtrl.update(this.expense);
+        if (this.newFile) {
+            await this.createReceipt(this.newFile);
+        }
         this.refreshView();
-        // TODO add/remove receipt
     }
+
+    // TODO
+    async createReceipt(f: File) {}
+    deleteReceipt() {}
     back() {}
 }

@@ -1,5 +1,5 @@
 import { Request } from "express";
-import { User } from "./user";
+import { newUserFromBody, User } from "./user";
 
 export class Group {
     id: number;
@@ -23,6 +23,29 @@ export class Group {
         this.owner = owner;
         this.members = members;
         this.invites = invites;
+    }
+
+    static fromReq(req: Request): Group | null {
+        let {
+            id,
+            name,
+            description,
+            owner,
+            members,
+            invites
+        } = req.body;
+        owner = User.fromReq(owner);
+        members = members.map((m: any) => User.fromReq(m)) ?? [];
+        invites = members.map((i: any) => User.fromReq(i)) ?? [];
+
+        if (typeof(id) === 'number' && Number.isNaN(id)
+            && typeof(name) === 'string' && name.length < 64
+            && typeof(description) === 'string' && description.length < 500
+            && owner && members && invites
+        ) {
+            return new Group(id, name, description, owner, members, invites);
+        }
+        return null;
     }
 }
 

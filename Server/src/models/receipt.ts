@@ -42,6 +42,5 @@ export const newReceiptfromBody = (req: Request): NewReceipt | null => {
             bytes: bytes
         };
     }
-    console.log('Invalid input');
     return null;
 };

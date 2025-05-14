@@ -1,5 +1,5 @@
 import { Request, Response, Router } from "express";
-import { selectGroup, selectGroups, insertGroup } from "../controllers/group_data";
+import { selectGroup, selectGroups, insertGroup, deleteGroup, updateGroup } from "../controllers/group_data";
 import { Group, newGroupFromBody } from "../models/group";
 
 export class GroupRouter {
@@ -13,11 +13,8 @@ export class GroupRouter {
         this.router.route('/group/:id')
             .get((req, res) => this.readGroup(req, res))
             .put((req, res) => this.updateGroup(req, res))
-            .delete((req, res) => this.todo(req, res));
+            .delete((req, res) => this.deleteGroup(req, res));
 
-    }
-    todo(_req: any, res: Response) {
-        res.status(501).send();
     }
 
     createGroup(req: Request, res: Response) {
@@ -78,14 +75,49 @@ export class GroupRouter {
             }
         }).catch(err => {
             console.log(err);
+            res.status(500).send();
         });
     }
 
-    updateGroup(_req: Request, res: Response) {
-        res.status(501).send();
+    updateGroup(req: Request, res: Response) {
+        const param_id = Number.parseInt(req.params.id);
+        const g = Group.fromReq(req);
+
+        if (!g || g.id === param_id) {
+            res.status(400).send();
+            return;
+        }
+
+        const prom = updateGroup(g);
+        prom.then(result => {
+            if (result) {
+                res.status(200).send();
+            } else {
+                res.status(404).send();
+            }
+        }).catch(err => {
+            console.log(err);
+            res.status(500).send();
+        });
     }
-    deleteGroup(_req: Request, res: Response) {
-        res.status(501).send();
+
+    deleteGroup(req: Request, res: Response) {
+        const id = Number.parseInt(req.params.id);
+        if (Number.isNaN(id)) {
+            res.status(400).send();
+            return;
+        }
+        const prom = deleteGroup(id);
+        prom.then(result => {
+            if (result) {
+                res.status(200).send();
+            } else {
+                res.status(404).send();
+            }
+        }).catch(err => {
+            console.log(err);
+            res.status(500).send();
+        });
     }
 }
 export default new GroupRouter().router;

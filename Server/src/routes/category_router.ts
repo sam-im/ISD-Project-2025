@@ -9,31 +9,28 @@ export class CategoryRouter {
         this.router = Router();
 
         this.router.route('/category/:id')
-            .get((req, res) => { this.todo(req, res) })
+            .get((req, res) => { this.todo(req, res) })  // consider removing
             .put((req, res) => { this.updateCategory(req, res) })
             .delete((req, res) => { this.deleteCategory(req, res) });
         this.router.route('/categories/:kind/:owner_id')
             .get((req, res) => { this.readCategories(req, res) })
             .post((req, res) => { this.createCategory(req, res) });
     }
+
     todo(_req: any, res: Response) {
-        console.log('not implemented');
+        console.log('not implemented router handler');
         res.status(501).send();
     }
 
     createCategory(req: Request, res: Response) {
-        const {
-            kind,
-            owner_id
-        } = req.params;
-
-        const id = Number.parseInt(owner_id);
+        const kind = req.params.kind;
+        const id = Number.parseInt(req.params.owner_id);
         const nc = newCatFromBody(req);
 
-        if (Number.isNaN(id)
+        if (!nc
+            || Number.isNaN(id)
             || (kind !== 'user' && kind !== 'group')
-            || !nc) {
-
+        ) {
             res.status(400).send();
             return;
         }
@@ -41,7 +38,7 @@ export class CategoryRouter {
         const prom = insertCategory(nc, kind, id);
         prom.then(c => {
             if (c) {
-                res.status(201).json({'id': c});
+                res.status(201).send();
             } else {
                 res.status(404).send();
             }
@@ -53,13 +50,12 @@ export class CategoryRouter {
     }
 
     readCategories(req: Request, res: Response) {
-        const { kind, owner_id } = req.params;
-        const id = Number.parseInt(owner_id);
+        const kind = req.params.kind;
+        const id = Number.parseInt(req.params.owner_id);
 
-        if (!(kind === 'user' || kind === 'group')
-            || Number.isNaN(id))
-        {
-            console.log(`kind: ${kind}, id: ${id}`);
+        if (Number.isNaN(id)
+            || !(kind === 'user' || kind === 'group')
+        ) {
             res.status(400).send();
             return;
         }
@@ -95,7 +91,7 @@ export class CategoryRouter {
     }
 
     deleteCategory(req: Request, res: Response) {
-        const id = Number.parseInt(req.params.id);
+        const id = Number.parseInt(req.params.owner_id);
         if (Number.isNaN(id)) {
             res.status(400).send();
             return;

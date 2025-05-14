@@ -18,14 +18,15 @@ export class User {
     }
 
     static fromReq(req: Request): User | null {
-        const {
-            id,
-            username,
-            prefCurrency
-        } = req.body;
+        const id: number = req.body.id;
+        const username: string = req.body.username;
+        const prefCurrency: Currency = req.body.prefCurrency;
 
-        if (!isNaN(id)
+        if (!Number.isNaN(id)
             && typeof(username) === 'string'
+            && username.length >= 4
+            && username.length < 64
+            && (!prefCurrency || !isNaN(prefCurrency.id))
         ) {
             return {
                 id,
@@ -48,10 +49,12 @@ export const newUserFromBody = (req: Request): NewUser | null => {
     } = req.body;
 
     if (typeof(username) === 'string'
+        && username.length >= 4
         && username.length < 64
         && typeof(password) === 'string'
-        && password.length < 64)
-    {
+        && password.length > 4
+        && password.length < 64
+    ) {
         return {
             username,
             password,

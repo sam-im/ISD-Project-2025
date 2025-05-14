@@ -29,7 +29,6 @@ export class Settings implements IRouteableComponent {
         this.user = await UserCtrl.read(this.auth.user.username);
         const userCurrency = this.user.prefCurrency;
         this.selectedCurrency = this.currencies.find(c => c.id === userCurrency?.id) ?? null;
-        console.log(this.user);
     }
 
     async update() {

@@ -18,19 +18,19 @@ export class ExpenseRouter {
     }
 
     createExpense(req: Request, res: Response) {
-        let { kind, owner_id } = req.params;
-
+        const kind = req.params.kind;
+        const id = Number.parseInt(req.params.owner_id);
         const newE = newExpenseFromBody(req);
 
-        if ((kind !== "user" && kind !== 'group')
-            || isNaN(Number.parseInt(owner_id))
-            || !newE)
-        {
+        if ((kind !== 'user' && kind !== 'group')
+            || Number.isNaN(id)
+            || !newE
+        ) {
             res.status(400).send();
             return;
         }
 
-        const prom = insertExpense(newE, kind, Number.parseInt(owner_id));
+        const prom = insertExpense(newE, kind, id);
         prom.then(id => {
             if (id) {
                 res.status(201).json(id);

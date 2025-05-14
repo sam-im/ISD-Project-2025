@@ -35,8 +35,8 @@ export class Expense {
     }
 
     static fromReq(req: Request): Expense | null {
-        let id = req.params.id;
-        let {
+        const id = req.params.id;
+        const {
             date,
             amount,
             currency,
@@ -51,8 +51,10 @@ export class Expense {
             && !isNaN(Date.parse(date))
             && !isNaN(amount)
             && !isNaN(currency.id)
-            && !isNaN(category.id)
-            && description.length < 500
+            && (!category || !isNaN(category.id))
+            && (!description
+                || (typeof(description) === 'string' && description.length < 500))
+            && !isNaN(Date.parse(creationTime))
         ) {
             return {
                 id,
@@ -72,7 +74,7 @@ export class Expense {
 export type NewExpense = Omit<Expense, 'id' | 'creationTime' | 'receipts'>;
 
 export const newExpenseFromBody = (req: Request): NewExpense | null => {
-    let {
+    const {
         date,
         amount,
         currency,
@@ -82,9 +84,10 @@ export const newExpenseFromBody = (req: Request): NewExpense | null => {
 
     if (!isNaN(Date.parse(date))
         && !isNaN(amount)
-        && description.length < 500
         && (!currency || !isNaN(currency.id))
         && (!category || !isNaN(category.id))
+        && (!description
+            || (typeof(description) === 'string' && description.length < 500))
     ) {
         const ne: NewExpense = {
             date,

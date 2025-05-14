@@ -10,25 +10,8 @@ export class UserRouter {
         this.router.route('/users')
             .post((req, res) => { this.createUser(req, res) });
         this.router.route('/user/:username')
-            .get((req, res) => this.selectUser(req, res))
+            .get((req, res) => this.readUser(req, res))
             .put((req, res) => this.updateUser(req, res));
-    }
-
-    updateUser(req: Request, res: Response) {
-        const u = User.fromReq(req);
-
-        if (!u) {
-            res.status(400).send();
-            return;
-        }
-
-        const prom = updateUser(u);
-        prom.then(() => {
-            res.status(200).send();
-        }).catch(err => {
-            console.log(err);
-            res.status(500).send();
-        });
     }
 
     createUser(req: Request, res: Response) {
@@ -52,7 +35,7 @@ export class UserRouter {
         });
     }
 
-    selectUser(req: Request, res: Response) {
+    readUser(req: Request, res: Response) {
         const username = req.params.username;
 
         if (!username
@@ -74,6 +57,29 @@ export class UserRouter {
             res.status(500).send()
         });
     }
+    updateUser(req: Request, res: Response) {
+        const uname = req.params.username;
+        const u = User.fromReq(req);
+        console.log(uname);
+        console.log(u);
+
+        if (!u
+            || u.username !== uname
+        ) {
+            res.status(400).send();
+            return;
+        }
+
+        const prom = updateUser(u);
+        prom.then(() => {
+            res.status(200).send();
+        }).catch(err => {
+            console.log(err);
+            res.status(500).send();
+        });
+    }
+
+
 }
 
 export default new UserRouter().router;
