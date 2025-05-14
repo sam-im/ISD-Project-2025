@@ -202,7 +202,6 @@ export const selectGroups = async (userId: number): Promise<Group[] | null> => {
 }
 
 export const updateGroup = async (g: Group): Promise<boolean> => {
-    // TODO also allow changing other fields
     const query = `
         UPDATE _group
         SET _name = $2,

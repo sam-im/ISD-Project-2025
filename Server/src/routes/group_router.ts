@@ -12,7 +12,7 @@ export class GroupRouter {
             .post((req, res) => this.createGroup(req, res));
         this.router.route('/group/:id')
             .get((req, res) => this.readGroup(req, res))
-            .put((req, res) => this.todo(req, res))
+            .put((req, res) => this.updateGroup(req, res))
             .delete((req, res) => this.todo(req, res));
 
     }

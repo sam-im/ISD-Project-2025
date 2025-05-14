@@ -12,7 +12,12 @@ export class ExpenseCtrl {
     }
 
     static async read(id: string): Promise<Expense> {
-        // todo
+        const res = await fetch(`${this.url}/expense/${id}`);
+        if (res.ok) {
+            const data = await res.json();
+            return Expense.fromJson(data);
+        }
+        console.log('fetch failed in ExpenseCtr.read')
         return null;
     }
 
@@ -23,7 +28,7 @@ export class ExpenseCtrl {
             return data.map((e: any) => Expense.fromJson(e));
 
         }
-        console.log('fetch failed in Expense.readAll');
+        console.log('fetch failed in ExpenseCtrl.readAll');
         return [];
     }
 

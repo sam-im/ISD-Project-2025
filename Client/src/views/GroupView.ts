@@ -62,7 +62,12 @@ export class GroupView implements IRouteableComponent {
         this.refreshView();
     }
 
-    save() {}
+    async save() {
+        this.group.name = this.name;
+        this.group.description = this.description;
+        await GroupCtrl.update(this.group)
+        this.refreshView();
+    }
 
     removeMember() {}
 

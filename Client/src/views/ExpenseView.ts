@@ -19,22 +19,13 @@ export class ExpenseView implements IRouteableComponent {
     }
 
     async loading(params: Parameters) {
-        const id = params.id as string;
-        const kind = params.kind as 'user' | 'group';
-
-        const expense: Expense = await ExpenseCtrl.read(id);
-
-        this.id = this.expense.id;
-        this.date = this.expense.date.toISOString().split('T')[0];
-        this.amount = this.expense.amount;
-        this.currency = this.expense.currency;
-        this.category = this.expense.category;
-        this.description = this.expense.description;
-
-        this.currencies = await CurrencyCtrl.readAll();
-        this.categories = await CategoryCtrl.readAll(kind, this.auth.userId());
-        this.receipts = this.expense.receipts;
+        this.param_id = params.id as string;
+        this.kind = params.kind as 'user' | 'group';
+        this.refreshView();
     }
+
+    param_id: string;
+    kind: 'user' | 'group';
 
     expense: Expense;
 
@@ -53,6 +44,30 @@ export class ExpenseView implements IRouteableComponent {
 
     constructor(private auth: Auth) {}
 
-    update() {}
+    async refreshView() {
+        this.expense = await ExpenseCtrl.read(this.id);
+
+        this.id = this.expense.id;
+        this.date = this.expense.date.toISOString().split('T')[0];
+        this.amount = this.expense.amount;
+        this.currency = this.expense.currency;
+        this.category = this.expense.category;
+        this.description = this.expense.description;
+
+        this.currencies = await CurrencyCtrl.readAll();
+        this.categories = await CategoryCtrl.readAll(this.kind, this.auth.userId());
+        this.receipts = this.expense.receipts;
+    }
+
+    update() {
+        this.expense.date = new Date(this.date);
+        this.expense.amount = this.amount;
+        this.expense.currency = this.currency;
+        this.expense.category = this.category;
+        this.expense.description = this.description;
+        ExpenseCtrl.update(this.expense);
+        this.refreshView();
+        // TODO add/remove receipt
+    }
     back() {}
 }

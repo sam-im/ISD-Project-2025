@@ -27,7 +27,8 @@ export class Settings implements IRouteableComponent {
     async refreshView() {
         this.currencies = await CurrencyCtrl.readAll();
         this.user = await UserCtrl.read(this.auth.user.username);
-        this.selectedCurrency = this.currencies.find(c => c.id === this.user.prefCurrency?.id) ?? null;
+        const userCurrency = this.user.prefCurrency;
+        this.selectedCurrency = this.currencies.find(c => c.id === userCurrency?.id) ?? null;
         console.log(this.user);
     }
 
