@@ -1,4 +1,5 @@
 import { Category, NewCategory } from "../global/Category";
+import { authHeader } from "./Auth";
 
 export class CategoryCtrl {
     static url: string = 'http://localhost:8000/api';
@@ -6,13 +7,18 @@ export class CategoryCtrl {
     static async create(c: NewCategory, kind: 'user' | 'group', ownerId: number) {
         await fetch(`${this.url}/categories/${kind}/${ownerId}`, {
             method: 'POST',
-            headers: {'Content-Type': 'application/json'},
+            headers: {
+                'Authorization': authHeader(),
+                'Content-Type': 'application/json'
+            },
             body: JSON.stringify(c)
         });
     }
 
     static async readAll(kind: 'user' | 'group', ownerId: number): Promise<Category[]> {
-        const res = await fetch(`${this.url}/categories/${kind}/${ownerId}`);
+        const res = await fetch(`${this.url}/categories/${kind}/${ownerId}`, {
+            headers: { 'Authorization': authHeader() }
+        });
         if (res.ok) {
             const data = await res.json();
             return data.map((c: any) => Category.fromJson(c))
@@ -24,14 +30,18 @@ export class CategoryCtrl {
     static async update(c: Category) {
         await fetch(`${this.url}/category/${c.id}`, {
             method: 'PUT',
-            headers: {'Content-Type': 'application/json'},
+            headers: {
+                'Authorization': authHeader(),
+                'Content-Type': 'application/json'
+            },
             body: JSON.stringify(c)
         });
     }
 
     static async delete(c: Category) {
         await fetch(`${this.url}/category/${c.id}`, {
-            method: 'DELETE'
+            method: 'DELETE',
+            headers: { 'Authorization': authHeader() }
         });
     }
 }

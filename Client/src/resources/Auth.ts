@@ -5,37 +5,47 @@ import { User } from "../global/User";
 @singleton
 export class Auth {
     private router: IRouter = resolve(IRouter);
-
-    usernameField: string = "test";
-    passwordField: string = "test";
-
-    isLoggedIn: boolean = false;
-    // fix after auth
-    user: User = { id: 1, username: 'test', prefCurrency: null };
+    url: string = 'http://localhost:8000/api';
+    isLoggedIn: boolean;
 
     constructor() {
         this.isLoggedIn = this.isAuthenticated();
     }
 
-    userId(): number {
-        return this.user.id;
-    }
+    async authenticate(username: string, password: string) {
+        const authRes = await fetch(`${this.url}/sessions`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ username: username, password: password })
+        });
 
-    isAuthenticated(): boolean {
-        const jwt = localStorage.getItem("jwt");
-        return jwt != null;
-    }
+        if (authRes.ok) {
+            const { token } = await authRes.json();
+            localStorage.setItem('token', token)
 
-    authenticate(username: string, password: string): boolean {
-        if (this.usernameField === username && this.passwordField === password) {
-            localStorage.setItem("jwt", "some jwt");
-            this.isLoggedIn = true;
-            this.router.load('/');
-            return true;
-        } else {
-            this.router.load('/login');
-            return false;
+            const res = await fetch(`${this.url}/user/${username}`, {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+
+            if (res.ok) {
+                const user = User.fromJson(await res.json());
+
+                this.isLoggedIn = true;
+                localStorage.setItem('uid', user.id.toString());
+                localStorage.setItem('uname', user.username);
+
+                this.router.load('/');
+            } else {
+                this.router.load('/login');
+            }
         }
+    }
+
+    isAuthenticated() {
+        const token = localStorage.getItem('token');
+        return token != null;
     }
 
     logout() {
@@ -43,4 +53,16 @@ export class Auth {
         this.isLoggedIn = false;
         this.router.load('/login');
     }
+
+    uId(): number {
+        return Number.parseInt(localStorage.getItem('uid'));
+    }
+
+    uName(): string {
+        return localStorage.getItem('uname');
+    }
+}
+
+export const authHeader = (): string => {
+    return `Bearer ${localStorage.getItem('token')}`;
 }

@@ -1,4 +1,5 @@
 import { Expense, NewExpense } from "../global/Expense";
+import { authHeader } from "./Auth";
 
 export class ExpenseCtrl {
     static url: string = 'http://localhost:8000/api';
@@ -6,13 +7,18 @@ export class ExpenseCtrl {
     static async create(e: NewExpense, kind: "user" | "group", ownerId: number) {
         await fetch(`${this.url}/expenses/${kind}/${ownerId}`, {
             method: 'POST',
-            headers: {'Content-Type': 'application/json'},
+            headers: {
+                'Authorization': authHeader(),
+                'Content-Type': 'application/json'
+            },
             body: JSON.stringify(e)
         });
     }
 
     static async read(id: string): Promise<Expense> {
-        const res = await fetch(`${this.url}/expense/${id}`);
+        const res = await fetch(`${this.url}/expense/${id}`, {
+            headers: { 'Authorization': authHeader() }
+        });
         if (res.ok) {
             const data = await res.json();
             return Expense.fromJson(data);
@@ -22,7 +28,9 @@ export class ExpenseCtrl {
     }
 
     static async readAll(kind: string, ownerId: number): Promise<Expense[]> {
-        const res = await fetch(`${this.url}/expenses/${kind}/${ownerId}`);
+        const res = await fetch(`${this.url}/expenses/${kind}/${ownerId}`, {
+            headers: { 'Authorization': authHeader() }
+        });
         if (res.ok) {
             const data = await res.json();
             return data.map((e: any) => Expense.fromJson(e));
@@ -35,14 +43,18 @@ export class ExpenseCtrl {
     static async update(e: Expense) {
         await fetch(`${this.url}/expense/${e.id}`, {
             method: 'PUT',
-            headers: {'Content-Type': 'application/json'},
+            headers: {
+                'Authorization': authHeader(),
+                'Content-Type': 'application/json'
+            },
             body: JSON.stringify(e)
         });
     }
 
     static async delete(e: Expense) {
         await fetch(`${this.url}/expense/${e.id}`, {
-            method: 'DELETE'
+            method: 'DELETE',
+            headers: { 'Authorization': authHeader() }
         });
     }
 }
