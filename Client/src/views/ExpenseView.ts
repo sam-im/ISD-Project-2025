@@ -21,21 +21,22 @@ export class ExpenseView implements IRouteableComponent {
     async loading(params: Parameters) {
         this.param_id = params.id as string;
         this.kind = params.kind as 'user' | 'group';
-        this.refreshView();
+        this.owner_id = Number.parseInt(params.owner_id as string);
+        await this.refreshView();
     }
 
     param_id: string;
     kind: 'user' | 'group';
+    owner_id: number;
 
     expense: Expense;
 
-    id: string;
-    date: string;
-    amount: number;
-    currency: Currency;
-    category: Category;
-    description: string;
-    receipts: Receipt[];
+    dateField: string;
+    amountField: number;
+    currencyField: Currency;
+    categoryField: Category;
+    descriptionField: string;
+    receiptsField: Receipt[];
 
     newFile: File = null;
 
@@ -45,26 +46,25 @@ export class ExpenseView implements IRouteableComponent {
     constructor(private auth: Auth) {}
 
     async refreshView() {
-        this.expense = await ExpenseCtrl.read(this.id);
-
-        this.id = this.expense.id;
-        this.date = this.expense.date.toISOString().split('T')[0];
-        this.amount = this.expense.amount;
-        this.currency = this.expense.currency;
-        this.category = this.expense.category;
-        this.description = this.expense.description;
-
         this.currencies = await CurrencyCtrl.readAll();
-        this.categories = await CategoryCtrl.readAll(this.kind, this.auth.uId());
-        this.receipts = this.expense.receipts;
+        this.categories = await CategoryCtrl.readAll(this.kind, this.owner_id);
+        this.expense = await ExpenseCtrl.read(this.param_id);
+
+        this.dateField = this.expense.date.toISOString().split('T')[0];
+        this.amountField = this.expense.amount;
+        this.currencyField = this.currencies.find(c => c.id === this.expense.currency.id);
+        this.categoryField = this.categories.find(c => c.id === this.expense.category?.id) ?? null;
+        this.descriptionField = this.expense.description;
+
+        this.receiptsField = this.expense.receipts;
     }
 
     async update() {
-        this.expense.date = new Date(this.date);
-        this.expense.amount = this.amount;
-        this.expense.currency = this.currency;
-        this.expense.category = this.category;
-        this.expense.description = this.description;
+        this.expense.date = new Date(this.dateField);
+        this.expense.amount = this.amountField;
+        this.expense.currency = this.currencyField;
+        this.expense.category = this.categoryField;
+        this.expense.description = this.descriptionField;
         ExpenseCtrl.update(this.expense);
         if (this.newFile) {
             await this.createReceipt(this.newFile);
@@ -72,8 +72,7 @@ export class ExpenseView implements IRouteableComponent {
         this.refreshView();
     }
 
-    // TODO
-    async createReceipt(f: File) {}
+    async createReceipt(_f: File) {}
     deleteReceipt() {}
     back() {}
 }

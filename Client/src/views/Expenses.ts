@@ -34,10 +34,7 @@ export class Expenses implements IRouteableComponent {
             this.kind = 'user';
             this.ownerId = this.auth.uId();
         }
-        this.newDate = new Date().toISOString().split('T')[0];
-        this.categories = await CategoryCtrl.readAll(this.kind as 'user' | 'group', this.ownerId);
-        this.currencies = await CurrencyCtrl.readAll();
-        this.refreshView();
+        await this.refreshView();
     }
 
     kind: 'user' | 'group';
@@ -63,7 +60,11 @@ export class Expenses implements IRouteableComponent {
         this.expenses.forEach(e => e.isSelected = !e.isSelected);
     }
 
-    refreshView() {
+    async refreshView() {
+        this.categories = await CategoryCtrl.readAll(this.kind as 'user' | 'group', this.ownerId);
+        this.currencies = await CurrencyCtrl.readAll();
+        this.newDate = new Date().toISOString().split('T')[0];
+
         const data = ExpenseCtrl.readAll(this.kind, this.ownerId);
         data.then(r => {
             this.expenses = r.map(e => {

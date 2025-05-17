@@ -23,7 +23,6 @@ export class CategoryCtrl {
             const data = await res.json();
             return data.map((c: any) => Category.fromJson(c))
         }
-        console.log('error: fetch failed while reading category data');
         return [];
     }
 

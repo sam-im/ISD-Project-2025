@@ -4,21 +4,22 @@
       <div class="form-row horizontal">
         <div class="field">
           <label>Date:</label>
-          <input type="date" value.bind="date">
+          <input type="date" value.bind="dateField">
         </div>
         <div class="field">
           <label>Amount:</label>
-          <input type="number" value.bind="amount">
+          <input type="number" value.bind="amountField">
         </div>
         <div class="field">
           <label>Currency:</label>
-          <select value.bind="currency">
-            <option repeat.for="curr of currencies" model.bind="curr">${curr.name}</option>
+          <select value.bind="currencyField">
+            <option repeat.for="cur of currencies" model.bind="cur">${cur.name}</option>
           </select>
         </div>
         <div class="field">
           <label>Category:</label>
-          <select value.bind="category">
+          <select value.bind="categoryField">
+            <option model.bind="null">None</option>
             <option repeat.for="cat of categories" model.bind="cat">${cat.name}</option>
           </select>
         </div>
@@ -27,13 +28,13 @@
       <div class="form-row horizontal">
         <div class="field description-field">
           <label>Description:</label>
-          <textarea value.bind="description"></textarea>
+          <textarea value.bind="descriptionField"></textarea>
         </div>
         <div class="field files-field">
           <label>Receipts:</label>
           <div class="image-list">
-            <template if.bind="receipts">
-              <div class="image-box" repeat.for="file of receipts">
+            <template if.bind="receiptsField">
+              <div class="image-box" repeat.for="file of receiptsField">
                 <template if.bind="file.endsWith('.pdf')">
                   <embed src.bind="file" type="application/pdf" />
                 </template>
@@ -55,9 +56,7 @@
       </div>
 
       <div class="button-row">
-        <button click.trigger="id ? update() : create()">
-          ${expense.id ? 'Update' : 'Create'}
-        </button>
+        <button click.trigger="update()">Update</button>
         <button click.trigger="cancel()">Cancel</button>
       </div>
     </div>
@@ -169,14 +168,5 @@
       cursor: pointer;
     }
 
-    .button-row button:first-child {
-      background-color: #007bff;
-      color: #fff;
-    }
-
-    .button-row button:last-child {
-      background-color: #6c757d;
-      color: #fff;
-    }
   </style>
 </template>

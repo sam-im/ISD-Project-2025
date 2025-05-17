@@ -40,7 +40,7 @@ export class MyApp {
             title: 'Categories'
         },
         {
-            path: 'expense/:id',
+            path: 'expense/:kind/:owner_id/:id',
             component: ExpenseView,
             title: 'View Expense'
         },

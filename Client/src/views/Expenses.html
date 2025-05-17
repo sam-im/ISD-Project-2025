@@ -11,6 +11,7 @@
     <input type="text" value.bind="newDescription" placeholder="Description">
 
     <select value.bind="newCategory">
+      <option model.bind="null">None</option>
       <option repeat.for="ca of categories" model.bind="ca">${ca.name}</option>
     </select>
 
@@ -54,14 +55,15 @@
             <td><input type="date" value.bind="e.prettyDate"></td>
             <td><input type="number" value.bind="e.amount"></td>
             <td>
-              <select value.bind="e.currency">
-                <option repeat.for="cu of currencies" model.bind="cu">${cu.name}</option>
+              <select value.bind="e.currency.id">
+                <option repeat.for="cu of currencies" model.bind="cu.id">${cu.name}</option>
               </select>
             </td>
             <td><input type="text" value.bind="e.description"></td>
             <td>
-              <select value.bind="e.category">
-                <option repeat.for="ca of categories" model.bind="ca">${ca.name}</option>
+              <select value.bind="e.category.id">
+                <option model.bind="null">None</option>
+                <option repeat.for="ca of categories" model.bind="ca.id">${ca.name}</option>
               </select>
             </td>
             <td>
