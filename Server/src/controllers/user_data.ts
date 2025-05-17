@@ -1,6 +1,9 @@
+import { hash } from "bcrypt";
+
 import { NewUser, User } from "../models/user";
 import { executeQuery } from "./utils";
 
+// registers a NewUser
 export const insertUser = async (u: NewUser): Promise<number | null> => {
     const query = `
         INSERT INTO _user (
@@ -8,16 +11,18 @@ export const insertUser = async (u: NewUser): Promise<number | null> => {
         ) VALUES ($1, $2)
         RETURNING _id ;
     `;
-    // TODO hash password
-    const params = [u.username, u.password];
+
+    const pw_hash = await hash(u.password, 10);
+    const params = [u.username, pw_hash];
+
     const res = await executeQuery(query, params);
     if (res && res.rowCount === 1) {
-        console.log(`new user with username: ${u.username}`);
         return res.rows.pop();
     }
     return null;
 };
 
+// retrieve a User from a username
 export const selectUser = async (username: string): Promise<User | null> => {
     const query = `
         SELECT  u._id,
@@ -46,7 +51,12 @@ export const selectUser = async (username: string): Promise<User | null> => {
     return null;
 }
 
-export const updateUser = async (u: User): Promise<boolean | null> => {
+// updates a User, though only the preferred currency
+export const updateUser = async (authUser: User, u: User): Promise<boolean | null> => {
+    if (authUser.id !== u.id) {
+        return null;
+    }
+
     const query = `
         UPDATE _user
         SET _currency_id = $2
@@ -59,6 +69,19 @@ export const updateUser = async (u: User): Promise<boolean | null> => {
             return true;
         } else if (res.rowCount === 0) {
             return false;
+        }
+    }
+    return null;
+}
+
+// only used in auth middleware
+export const selectUserHash = async (uname: string): Promise<string | null> => {
+    const query = `SELECT _pw_hash FROM _user WHERE _username = $1;`;
+
+    const res = await executeQuery(query, [uname]);
+    if (res) {
+        if (res.rowCount === 1) {
+            return res.rows.pop()._pw_hash;
         }
     }
     return null;

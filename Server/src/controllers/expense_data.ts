@@ -5,8 +5,31 @@ import { Category } from '../models/category';
 import { Currency } from '../models/currency';
 import { selectReceipts } from './receipt_data';
 import { Receipt } from '../models/receipt';
+import { User } from '../models/user';
 
-export const insertExpense = async(e: NewExpense, kind: string, ownerId: number): Promise<string | null> => {
+export const insertExpense = async(authUser: User, e: NewExpense, kind: string, ownerId: number): Promise<string | null> => {
+    if (kind === 'user' && authUser.id !== ownerId) {
+        return null;
+    } else if (kind === 'group') {
+        const authQuery = `
+            SELECT 1
+            FROM _group g
+            WHERE g._id = $1
+                AND (
+                    g._owner_id = $2
+                    OR EXISTS (
+                        SELECT 1 FROM _member_of m
+                        WHERE m._group_id = g._id AND m._user_id = $2
+                    )
+                )
+            LIMIT 1;
+        `;
+        const authResult = await executeQuery(authQuery, [ownerId, authUser.id]);
+        if (!authResult || authResult.rowCount === 0) {
+            return null;
+        }
+    }
+
     const client = await Pool.connect();
     let id;
     try {
@@ -41,7 +64,28 @@ export const insertExpense = async(e: NewExpense, kind: string, ownerId: number)
 
     return id;
 }
-export const selectExpense = async (id: string): Promise<Expense | null> => {
+export const selectExpense = async (authUser: User, id: string): Promise<Expense | null> => {
+    const authQuery = `
+        SELECT 1
+        FROM _expense e
+            LEFT JOIN _user_expense ue ON e._id = ue._id
+            LEFT JOIN _group_expense ge ON e._id = ge._id
+            LEFT JOIN _group g ON ge._owner_id = g._id
+        WHERE e._id = $1
+            AND (
+                ue._owner_id = $2
+                OR (
+                    g._owner_id = $2
+                    OR $2 = ANY(COALESCE(g._members, '{}'))
+                ))
+        LIMIT 1;
+    `;
+
+    const authResult = await executeQuery(authQuery, [id, authUser.id]);
+    if (!authResult || authResult.rowCount === 0) {
+        return null;
+    }
+
     const query = `
         SELECT  e._id,
                 e._date,
@@ -68,7 +112,29 @@ export const selectExpense = async (id: string): Promise<Expense | null> => {
     return null;
 }
 
-export const selectExpenses = async (kind: 'user' | 'group', ownerId: number): Promise<Expense[] | null> => {
+export const selectExpenses = async (authUser: User, kind: 'user' | 'group', ownerId: number): Promise<Expense[] | null> => {
+    if (kind === 'user' && authUser.id !== ownerId) {
+        return null;
+    } else if (kind === 'group') {
+        const authQuery = `
+            SELECT 1
+            FROM _group g
+            WHERE g._id = $1
+                AND (
+                    g._owner_id = $2
+                    OR EXISTS (
+                        SELECT 1 FROM _member_of m
+                        WHERE m._group_id = g._id AND m._user_id = $2
+                    )
+                )
+            LIMIT 1;
+        `;
+        const authResult = await executeQuery(authQuery, [ownerId, authUser.id]);
+        if (!authResult || authResult.rowCount === 0) {
+            return null;
+        }
+    }
+
     const tableName = kind === 'user' ? '_user_expense' : '_group_expense';
     const query = `
         SELECT  _e._id,
@@ -131,7 +197,28 @@ export const selectExpenses = async (kind: 'user' | 'group', ownerId: number): P
     return null;
 }
 
-export const updateExpense = async (e: Expense): Promise<boolean> => {
+export const updateExpense = async (authUser: User, e: Expense): Promise<boolean | null> => {
+    const authQuery = `
+        SELECT 1
+        FROM _expense e
+            LEFT JOIN _user_expense ue ON e._id = ue._id
+            LEFT JOIN _group_expense ge ON e._id = ge._id
+            LEFT JOIN _group g ON ge._owner_id = g._id
+        WHERE e._id = $1
+            AND (
+                ue._owner_id = $2
+                OR (g._owner_id = $2
+                    OR EXISTS (
+                        SELECT 1 FROM _member_of m
+                        WHERE m._group_id = g._id AND m._user_id = $2)))
+        LIMIT 1;
+    `;
+
+    const authResult = await executeQuery(authQuery, [e.id, authUser.id]);
+    if (!authResult || authResult.rowCount === 0) {
+        return null;
+    }
+
     const query = `
         UPDATE _expense
         SET _date = $2,
@@ -151,7 +238,28 @@ export const updateExpense = async (e: Expense): Promise<boolean> => {
     return false;
 }
 
-export const deleteExpense = async (id: string): Promise<boolean> => {
+export const deleteExpense = async (authUser: User, id: string): Promise<boolean | null> => {
+    const authQuery = `
+        SELECT 1
+        FROM _expense e
+            LEFT JOIN _user_expense ue ON e._id = ue._id
+            LEFT JOIN _group_expense ge ON e._id = ge._id
+            LEFT JOIN _group g ON ge._owner_id = g._id
+        WHERE e._id = $1
+            AND (
+                ue._owner_id = $2
+                OR (g._owner_id = $2
+                    OR EXISTS (
+                        SELECT 1 FROM _member_of m
+                        WHERE m._group_id = g._id AND m._user_id = $2)))
+        LIMIT 1;
+    `;
+
+    const authResult = await executeQuery(authQuery, [id, authUser.id]);
+    if (!authResult || authResult.rowCount === 0) {
+        return null;
+    }
+
     const query = `
         DELETE FROM _expense WHERE _id = $1;
     `;

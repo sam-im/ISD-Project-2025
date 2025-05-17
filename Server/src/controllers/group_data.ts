@@ -3,7 +3,13 @@ import { Group, NewGroup } from "../models/group";
 import { User } from "../models/user";
 import { executeQuery } from "./utils";
 
-export const insertGroup = async (g: NewGroup, ownerId: number): Promise<number | null> => {
+export const insertGroup = async (authUser: User, g: NewGroup, ownerId: number): Promise<number | null> => {
+    // SAFETY: we insert the group to `ownerId` therefor
+    // checking if the real user is the same as the `ownerId` will suffice
+    if (authUser.id !== ownerId) {
+        return null;
+    }
+
     const query = `
         INSERT INTO _group (_name, _desc, _owner_id)
         VALUES ($1, $2, $3)
@@ -16,7 +22,27 @@ export const insertGroup = async (g: NewGroup, ownerId: number): Promise<number 
     return null;
 }
 
-export const selectGroup = async (id: number): Promise<Group | null> => {
+export const selectGroup = async (authUser: User, groupId: number): Promise<Group | null> => {
+    // SAFETY: This, and other similar queries, will return `1` if and only if
+    // the `authUser` is either the owner or a member of the group with `groupId`
+    const authQuery = `
+        SELECT 1
+        FROM _group g
+        WHERE g._id = $1
+            AND (
+                g._owner_id = $2
+                OR EXISTS (
+                    SELECT 1 FROM _member_of m
+                    WHERE m._group_id = g._id AND m._user_id = $2
+                )
+            )
+        LIMIT 1;
+    `;
+    const authResult = await executeQuery(authQuery, [groupId, authUser.id]);
+    if (!authResult || authResult.rowCount === 0) {
+        return null;
+    }
+
     const query = `
         SELECT  g._id, g._name, g._desc,
                 (
@@ -52,7 +78,7 @@ export const selectGroup = async (id: number): Promise<Group | null> => {
         FROM _group AS g
         WHERE g._id = $1;
     `;
-    const res = await executeQuery(query, [id]);
+    const res = await executeQuery(query, [groupId]);
     if (res && res.rowCount === 1) {
         const r = res.rows.pop();
         const owner = new User(
@@ -90,7 +116,13 @@ export const selectGroup = async (id: number): Promise<Group | null> => {
     return null;
 };
 
-export const selectGroups = async (userId: number): Promise<Group[] | null> => {
+export const selectGroups = async (authUser: User, userId: number): Promise<Group[] | null> => {
+    // SAFETY: we already only query results for the `userId`
+    // therefor checking their equalities suffice
+    if (authUser.id !== userId) {
+        return null;
+    }
+
     const query = `
         SELECT
             g._id,
@@ -201,23 +233,30 @@ export const selectGroups = async (userId: number): Promise<Group[] | null> => {
     return null;
 }
 
-export const updateGroup = async (g: Group): Promise<boolean> => {
+export const updateGroup = async (authUser: User, g: Group): Promise<boolean> => {
+    // SAFETY: checking if the `authUser` is the owner of Group
     const query = `
-        UPDATE _group
-        SET _name = $2,
-            _desc = $3
-        WHERE _id = $1;
+        UPDATE _group g
+        SET g._name = $3,
+            g._desc = $4
+        WHERE g._id = $1
+            AND g._owner_id = $2;
     `;
-    const res = await executeQuery(query, [g.id, g.name, g.description]);
+    const res = await executeQuery(query, [g.id, authUser.id, g.name, g.description]);
     if (res && res.rowCount === 1) {
         return true;
     }
     return false;
 }
 
-export const deleteGroup = async (groupId: number): Promise<boolean> => {
-    const query = `DELETE FROM _group WHERE _id = $1 ;`;
-    const res = await executeQuery(query, [groupId]);
+export const deleteGroup = async (authUser: User, groupId: number): Promise<boolean> => {
+    // SAFETY: second check if th
+    const query = `
+        DELETE FROM _group
+        WHERE _id = $1
+            AND _owner_id = $2 ;
+    `;
+    const res = await executeQuery(query, [groupId, authUser.id]);
     if (res && res.rowCount === 1) {
         return true;
     }

@@ -1,12 +1,15 @@
 import { Category, NewCategory } from "../models/category";
 import { executeQuery } from "./utils";
 import Pool from './data_access';
+import { User } from "../models/user";
 
 export const insertCategory = async (
+    authUser: User,
     c: NewCategory,
     kind: 'user' | 'group',
     ownerId: number
 ): Promise<number | null> => {
+
     const client = await Pool.connect();
     let id;
     let query;
@@ -14,6 +17,30 @@ export const insertCategory = async (
     const tableName = kind === 'user' ? '_user_category' : '_group_category';
 
     try {
+        if (kind === 'user' && authUser.id !== ownerId) {
+            return null;
+
+        } else if (kind === 'group') {
+
+            const authQuery = `
+                SELECT 1
+                FROM _group g
+                WHERE g._id = $1
+                    AND (
+                        g._owner_id = $2
+                        OR EXISTS (
+                            SELECT 1 FROM _member_of m
+                            WHERE m._group_id = g._id AND m._user_id = $2
+                        )
+                    )
+                LIMIT 1;
+            `;
+            const authResult = await client.query(authQuery, [ownerId, authUser.id]);
+            if (!authResult || authResult.rowCount === 0) {
+                return null;
+            }
+        }
+
         await client.query('BEGIN');
         query = `INSERT INTO _category (_name) VALUES ($1) RETURNING _id`;
 
@@ -34,17 +61,45 @@ export const insertCategory = async (
     return id;
 }
 
-export const selectCategory = async (id: number): Promise<Category | null> => {
-    const query = `SELECT * FROM _category WHERE _id = $1;`;
-    const res = await executeQuery(query, [id]);
-    if (res && res.rowCount === 1) {
-        const c = res.rows.pop();
-        return new Category(c._id, c._name);
-    }
-    return null;
-}
+// -- Not used --
+// export const selectCategory = async (id: number): Promise<Category | null> => {
+//     const query = `SELECT * FROM _category WHERE _id = $1;`;
+//     const res = await executeQuery(query, [id]);
+//     if (res && res.rowCount === 1) {
+//         const c = res.rows.pop();
+//         return new Category(c._id, c._name);
+//     }
+//     return null;
+// }
 
-export const selectCategories = async (kind: 'user' | 'group', ownerId: number): Promise<Category[] | null> => {
+export const selectCategories = async (
+    authUser: User, kind: 'user' | 'group', ownerId: number): Promise<Category[] | null> => {
+
+    if (kind === 'user' && authUser.id !== ownerId) {
+        return null;
+
+    } else if (kind === 'group') {
+
+        const authQuery = `
+            SELECT 1
+            FROM _group g
+            WHERE g._id = $1
+                AND (
+                    g._owner_id = $2
+                    OR EXISTS (
+                        SELECT 1 FROM _member_of m
+                        WHERE m._group_id = g._id AND m._user_id = $2
+                    )
+                )
+            LIMIT 1;
+        `;
+        const authResult = await executeQuery(authQuery, [ownerId, authUser.id]);
+
+        if (!authResult || authResult.rowCount === 0) {
+            return null;
+        }
+    }
+
     const tableName = kind === 'user' ? '_user_category' : '_group_category';
     const query = `
         SELECT c._id, c._name
@@ -59,20 +114,70 @@ export const selectCategories = async (kind: 'user' | 'group', ownerId: number):
     return null;
 }
 
-export const updateCategory = async(c: Category): Promise<boolean> => {
+export const updateCategory = async(authUser: User, c: Category): Promise<boolean | null> => {
+    const authQuery = `
+        SELECT 1
+        FROM _category c
+            LEFT JOIN _user_category uc ON c._id = uc._id
+            LEFT JOIN _group_category gc ON c._id = gc._id
+            LEFT JOIN _group g ON gc._owner_id = g._id
+        WHERE c._id = $1
+            AND (
+                uc._owner_id = $2
+                OR (g._owner_id = $2
+                    OR EXISTS (
+                        SELECT 1 FROM _member_of m
+                        WHERE m._group_id = g._id AND m._user_id = $2
+                    )
+            ))
+        LIMIT 1;
+    `;
+
+    const authResult = await executeQuery(authQuery, [c.id, authUser.id])
+    if (!authResult || authResult.rowCount === 0) {
+        return null;
+    }
+
     const query = `
         UPDATE _category
         SET _name = $2
         WHERE _id = $1;
     `;
     const res = await executeQuery(query, [c.id, c.name]);
-    if (res && res.rowCount === 1) {
-        return true;
+    if (res) {
+        if (res.rowCount === 1) {
+            return true;
+        } else {
+            return false;
+        }
     }
-    return false;
+    return null;
 }
 
-export const deleteCategory = async(id: number): Promise<boolean> => {
+export const deleteCategory = async(authUser: User, id: number): Promise<boolean | null> => {
+    const authQuery = `
+        SELECT 1
+        FROM _category c
+            LEFT JOIN _user_category uc ON c._id = uc._id
+            LEFT JOIN _group_category gc ON c._id = gc._id
+            LEFT JOIN _group g ON gc._owner_id = g._id
+        WHERE c._id = $1
+            AND (
+                uc._owner_id = $2
+                OR (g._owner_id = $2
+                    OR EXISTS (
+                        SELECT 1 FROM _member_of m
+                        WHERE m._group_id = g._id AND m._user_id = $2
+                    )
+            ))
+        LIMIT 1;
+    `;
+
+    const authResult = await executeQuery(authQuery, [id, authUser.id])
+    if (!authResult || authResult.rowCount === 0) {
+        return null;
+    }
+
     const query = `DELETE FROM _category WHERE _id = $1`;
     const res = await executeQuery(query, [id]);
     if (res && res.rowCount === 1) {
