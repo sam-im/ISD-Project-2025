@@ -2,12 +2,14 @@ import { Request, Response, Router } from "express";
 import { newReceiptfromBody } from "../models/receipt";
 import { insertReceipt, deleteReceipt, selectReceiptFile } from "../controllers/receipt_data";
 import { isValidUuidV4 as isValidUuidV4 } from "../models/utils";
+import { AuthenticatedRequest, checkSession } from "../controllers/auth";
 
 export class ReceiptRouter {
     router: Router;
 
     constructor() {
         this.router = Router();
+        this.router.use(checkSession);
 
         this.router.route('/receipt/:id')
             .get((req, res) => this.readReceiptFile(req, res))
@@ -18,13 +20,19 @@ export class ReceiptRouter {
     }
 
     createReceipt(req: Request, res: Response) {
+        const authUser = (req as AuthenticatedRequest).user;
         const eId = Number.parseInt(req.params.id);
         const nreceipt = newReceiptfromBody(req);
-        if (!eId || !nreceipt) {
-            res.status(422).send();
+
+        if (!authUser
+            || !eId
+            || !nreceipt
+        ) {
+            res.status(400).send();
             return;
         }
-        const prom = insertReceipt(nreceipt, eId);
+
+        const prom = insertReceipt(authUser, nreceipt, eId);
         prom.then(id => {
             if(id) {
                 res.status(201).json(id);
@@ -38,13 +46,17 @@ export class ReceiptRouter {
     }
 
     readReceiptFile(req: Request, res: Response) {
-        const id = req.params.id;
-        if (!isValidUuidV4(id)) {
-            res.status(422).send();
+        const authUser = (req as AuthenticatedRequest).user;
+        const rId = req.params.id;
+
+        if (!authUser
+            || !isValidUuidV4(rId)
+        ) {
+            res.status(400).send();
             return;
         }
 
-        const prom = selectReceiptFile(id);
+        const prom = selectReceiptFile(authUser, rId);
         prom.then(f => {
             if(f) {
                 res.status(200).json(f);
@@ -58,13 +70,17 @@ export class ReceiptRouter {
     }
 
     deleteReceipt(req: Request, res: Response) {
+        const authUser = (req as AuthenticatedRequest).user;
         const id = req.params.id;
-        if (!isValidUuidV4(id)) {
+
+        if (!authUser
+            || !isValidUuidV4(id)
+        ) {
             res.status(422).send();
             return;
         }
 
-        const prom = deleteReceipt(id);
+        const prom = deleteReceipt(authUser, id);
         prom.then(result => {
             if (result) {
                 res.status(200).send();

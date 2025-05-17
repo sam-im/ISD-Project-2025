@@ -1,11 +1,13 @@
 import { Request, Response, Router } from "express";
 import { selectCurrencies, selectCurrency } from "../controllers/currency_data";
+import { checkSession } from "../controllers/auth";
 
 export class CurrencyRouter {
     router: Router;
 
     constructor() {
         this.router = Router();
+        this.router.use(checkSession);
 
         this.router.route('/currencies')
             .get((req, res) => this.readCurrencies(req, res));

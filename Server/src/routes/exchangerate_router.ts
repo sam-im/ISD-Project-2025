@@ -1,15 +1,17 @@
 import { Router, Request, Response } from "express";
 import { selectRate } from "../controllers/exchangerate_data";
+import { checkSession } from "../controllers/auth";
 
 export class ExchangeRateRouter {
     router: Router;
 
     constructor() {
         this.router = Router();
+        this.router.use(checkSession);
+
         this.router.route('/exchangerate/:from/:to')
             .get((req, res) => this.readRate(req, res));
     }
-
 
     readRate(req: Request, res: Response) {
         const fromId = Number.parseInt(req.params.from);

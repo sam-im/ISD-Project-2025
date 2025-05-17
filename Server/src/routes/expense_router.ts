@@ -1,12 +1,14 @@
 import { Router, Request, Response } from 'express';
 import { selectExpenses, insertExpense, updateExpense, deleteExpense, selectExpense } from '../controllers/expense_data';
 import { Expense, newExpenseFromBody} from '../models/expense';
+import { AuthenticatedRequest, checkSession } from '../controllers/auth';
 
 export class ExpenseRouter {
     router: Router;
 
     constructor() {
         this.router = Router();
+        this.router.use(checkSession);
 
         this.router.route('/expense/:id')
             .get((req, res) => { this.readExpense(req, res) })
@@ -18,19 +20,21 @@ export class ExpenseRouter {
     }
 
     createExpense(req: Request, res: Response) {
+        const authUser = (req as AuthenticatedRequest).user;
         const kind = req.params.kind;
-        const id = Number.parseInt(req.params.owner_id);
+        const ownerId = Number.parseInt(req.params.owner_id);
         const newE = newExpenseFromBody(req);
 
-        if ((kind !== 'user' && kind !== 'group')
-            || Number.isNaN(id)
+        if (!authUser
             || !newE
+            || Number.isNaN(ownerId)
+            || (kind !== 'user' && kind !== 'group')
         ) {
             res.status(400).send();
             return;
         }
 
-        const prom = insertExpense(newE, kind, id);
+        const prom = insertExpense(authUser, newE, kind, ownerId);
         prom.then(id => {
             if (id) {
                 res.status(201).json(id);
@@ -44,6 +48,7 @@ export class ExpenseRouter {
     }
 
     readExpenses(req: Request, res: Response) {
+        const authUser = (req as AuthenticatedRequest).user;
         const kind = req.params.kind;
         const id = Number.parseInt(req.params.owner_id)
 
@@ -54,7 +59,7 @@ export class ExpenseRouter {
             return;
         }
 
-        const prom = selectExpenses(kind, id);
+        const prom = selectExpenses(authUser, kind, id);
         prom.then(result => {
             if (result) {
                 res.status(200).json(result);
@@ -68,13 +73,15 @@ export class ExpenseRouter {
     }
 
     readExpense(req: Request, res: Response) {
+        const authUser = (req as AuthenticatedRequest).user;
         const id = req.params.id;
+
         if (!id) {
             res.status(400).send();
             return;
         }
 
-        const prom = selectExpense(id);
+        const prom = selectExpense(authUser, id);
         prom.then(result => {
             if (result) {
                 res.status(200).json(result);
@@ -88,6 +95,7 @@ export class ExpenseRouter {
     }
 
     updateExpense(req: Request, res: Response) {
+        const authUser = (req as AuthenticatedRequest).user;
         let e = Expense.fromReq(req);
 
         if (!e) {
@@ -95,7 +103,7 @@ export class ExpenseRouter {
             return;
         }
 
-        let prom = updateExpense(e);
+        let prom = updateExpense(authUser, e);
         prom.then(() => {
             res.status(204).send();
         }).catch(error => {
@@ -105,13 +113,17 @@ export class ExpenseRouter {
     }
 
     deleteExpense(req: Request, res: Response) {
+        const authUser = (req as AuthenticatedRequest).user;
         const id = req.params.id;
-        if (!id) {
+
+        if (!authUser
+            || !id
+        ) {
             res.status(400).send();
             return;
         }
 
-        let prom = deleteExpense(id);
+        let prom = deleteExpense(authUser, id);
         prom.then(result => {
             if (result) {
                 res.status(200).send();

@@ -7,6 +7,7 @@ import expenseRouter from './expense_router';
 import groupRouter from './group_router';
 import receiptRouter from './receipt_router';
 import userRouter from './user_router';
+import sessionRouter from './session_router';
 
 class RootLevel {
     router: Router;
@@ -16,6 +17,7 @@ class RootLevel {
 
         this.router.use(json());
 
+        this.router.use('/api', sessionRouter);
         this.router.use('/api', categoryRouter);
         this.router.use('/api', currencyRouter);
         this.router.use('/api', exchangerateRouter);

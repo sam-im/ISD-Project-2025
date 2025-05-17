@@ -1,11 +1,13 @@
 import { Request, Response, Router } from "express";
 import { selectGroup, selectGroups, insertGroup, deleteGroup, updateGroup } from "../controllers/group_data";
 import { Group, newGroupFromBody } from "../models/group";
+import { AuthenticatedRequest, checkSession } from "../controllers/auth";
 
 export class GroupRouter {
     router: Router;
     constructor() {
         this.router = Router();
+        this.router.use(checkSession);
 
         this.router.route('/groups/:owner_id')
             .get((req, res) => this.readGroups(req, res))
@@ -18,6 +20,7 @@ export class GroupRouter {
     }
 
     createGroup(req: Request, res: Response) {
+        const authUser = (req as AuthenticatedRequest).user;
         const ng = newGroupFromBody(req);
         const ownerId = Number.parseInt(req.params.owner_id);
         if (!ng
@@ -26,7 +29,8 @@ export class GroupRouter {
             res.status(400).send();
             return
         }
-        const prom = insertGroup(ng, ownerId);
+
+        const prom = insertGroup(authUser, ng, ownerId);
         prom.then(id => {
             if (id) {
                 res.status(200).json(id);
@@ -39,13 +43,15 @@ export class GroupRouter {
     }
 
     readGroup(req: Request, res: Response) {
+        const authUser = (req as AuthenticatedRequest).user;
         const id = Number.parseInt(req.params.id);
+
         if (isNaN(id)) {
             res.status(400).send();
             return;
         }
 
-        const prom = selectGroup(id);
+        const prom = selectGroup(authUser, id);
         prom.then(g => {
             if (g) {
                 res.status(200).json(g);
@@ -59,14 +65,16 @@ export class GroupRouter {
     }
 
     readGroups(req: Request, res: Response) {
+        const authUser = (req as AuthenticatedRequest).user;
         const { owner_id } = req.params;
         const id = Number.parseInt(owner_id);
+
         if (isNaN(id)) {
             res.status(400).send();
             return;
         }
 
-        const prom = selectGroups(id);
+        const prom = selectGroups(authUser, id);
         prom.then(groups => {
             if (groups) {
                 res.status(200).json(groups);
@@ -80,6 +88,7 @@ export class GroupRouter {
     }
 
     updateGroup(req: Request, res: Response) {
+        const authUser = (req as AuthenticatedRequest).user;
         const param_id = Number.parseInt(req.params.id);
         const g = Group.fromReq(req);
 
@@ -88,7 +97,7 @@ export class GroupRouter {
             return;
         }
 
-        const prom = updateGroup(g);
+        const prom = updateGroup(authUser, g);
         prom.then(result => {
             if (result) {
                 res.status(200).send();
@@ -103,11 +112,13 @@ export class GroupRouter {
 
     deleteGroup(req: Request, res: Response) {
         const id = Number.parseInt(req.params.id);
+        const authUser = (req as AuthenticatedRequest).user;
+
         if (Number.isNaN(id)) {
             res.status(400).send();
             return;
         }
-        const prom = deleteGroup(id);
+        const prom = deleteGroup(authUser, id);
         prom.then(result => {
             if (result) {
                 res.status(200).send();

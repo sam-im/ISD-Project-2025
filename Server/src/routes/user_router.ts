@@ -1,15 +1,19 @@
 import { Router, Request, Response } from 'express';
 import { newUserFromBody, User } from '../models/user';
 import { selectUser, insertUser, updateUser } from '../controllers/user_data';
+import { AuthenticatedRequest, checkSession } from '../controllers/auth';
 
 export class UserRouter {
     router: Router;
 
     constructor() {
         this.router = Router();
+
         this.router.route('/users')
             .post((req, res) => { this.createUser(req, res) });
+
         this.router.route('/user/:username')
+            .all(checkSession)
             .get((req, res) => this.readUser(req, res))
             .put((req, res) => this.updateUser(req, res));
     }
@@ -27,8 +31,9 @@ export class UserRouter {
             if (id) {
                 res.status(201).json(id);
                 return;
+            } else {
+                res.status(409).send();
             }
-            res.status(409).send();
         }).catch(err => {
             console.log(err);
             res.status(500).send();
@@ -40,8 +45,8 @@ export class UserRouter {
 
         if (!username
             || !(typeof(username) === 'string')
-            || username.length > 32)
-        {
+            || username.length > 32
+        ) {
             res.status(400).send();
             return;
         }
@@ -50,36 +55,39 @@ export class UserRouter {
         prom.then(u => {
             if (u) {
                 res.status(200).json(u);
+            } else {
+                res.status(404).send();
             }
-            res.status(404).send();
         }).catch(err => {
             console.log(err);
             res.status(500).send()
         });
     }
     updateUser(req: Request, res: Response) {
-        const uname = req.params.username;
-        const u = User.fromReq(req);
-        console.log(uname);
-        console.log(u);
+        const authUser = (req as AuthenticatedRequest).user;
+        const paramUname = req.params.username;
+        const bodyUser = User.fromReq(req);
 
-        if (!u
-            || u.username !== uname
+        if (!authUser
+            || !paramUname
+            || !bodyUser
         ) {
             res.status(400).send();
             return;
         }
 
-        const prom = updateUser(u);
-        prom.then(() => {
-            res.status(200).send();
+        const prom = updateUser(authUser, bodyUser);
+        prom.then(r => {
+            if (r) {
+                res.status(200).send();
+            } else {
+                res.status(404).send();
+            }
         }).catch(err => {
             console.log(err);
             res.status(500).send();
         });
     }
-
-
 }
 
 export default new UserRouter().router;
