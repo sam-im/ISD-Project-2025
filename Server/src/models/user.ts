@@ -52,7 +52,7 @@ export const newUserFromBody = (req: Request): NewUser | null => {
         && username.length >= 4
         && username.length < 64
         && typeof(password) === 'string'
-        && password.length > 4
+        && password.length >= 4
         && password.length < 64
     ) {
         return {
