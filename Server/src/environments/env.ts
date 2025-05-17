@@ -8,5 +8,6 @@ export const db_conf = {
 }
 
 export const server_conf = {
-    port: 8000
+    port: 8000,
+    jwt_secret: process.env.JWT_SECRET
 }
