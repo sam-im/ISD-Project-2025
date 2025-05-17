@@ -13,7 +13,7 @@ import { Receipt } from "../global/Receipt";
 @inject(Auth)
 export class ExpenseView implements IRouteableComponent {
     canLoad() {
-        if (this.auth.isAuthenticated()) {
+        if (this.auth.isLoggedIn) {
             return true;
         } else { return '/login'; }
     }
@@ -55,7 +55,7 @@ export class ExpenseView implements IRouteableComponent {
         this.description = this.expense.description;
 
         this.currencies = await CurrencyCtrl.readAll();
-        this.categories = await CategoryCtrl.readAll(this.kind, this.auth.userId());
+        this.categories = await CategoryCtrl.readAll(this.kind, this.auth.uId());
         this.receipts = this.expense.receipts;
     }
 

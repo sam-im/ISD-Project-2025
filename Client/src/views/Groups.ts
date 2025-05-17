@@ -9,7 +9,7 @@ export class Groups implements IRouteableComponent {
     private router: IRouter = resolve(IRouter);
 
     canLoad() {
-        if (this.auth.isAuthenticated()) {
+        if (this.auth.isLoggedIn) {
             return true;
         } else { return '/login'; }
     }
@@ -27,13 +27,13 @@ export class Groups implements IRouteableComponent {
     async refreshView() {
         this.newName = "";
         this.newDescription = "";
-        const groups = await GroupCtrl.readAll(this.auth.userId()) ?? [];
+        const groups = await GroupCtrl.readAll(this.auth.uId()) ?? [];
         this.groups = groups.map(g => Group.fromJson(g));
     }
 
     async create() {
         const ng: NewGroup = { name: this.newName, description: this.newDescription };
-        await GroupCtrl.create(ng, this.auth.userId());
+        await GroupCtrl.create(ng, this.auth.uId());
         this.refreshView();
     }
 

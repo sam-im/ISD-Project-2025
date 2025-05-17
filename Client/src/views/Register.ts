@@ -7,7 +7,7 @@ import { UserCtrl } from "../resources/UserCtrl";
 @inject(Auth, IRouter)
 export class Register implements IRouteableComponent {
     canLoad() {
-        if (this.auth.isAuthenticated()) {
+        if (this.auth.isLoggedIn) {
             return '/';
         } else {
             return true;

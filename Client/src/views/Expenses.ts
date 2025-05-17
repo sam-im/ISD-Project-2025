@@ -3,11 +3,11 @@ import { Currency } from "../global/Currency";
 import { Expense, NewExpense } from "../global/Expense";
 import { CategoryCtrl } from "../resources/CategoryCtrl";
 import { CurrencyCtrl } from "../resources/CurrencyCtrl";
-import { ExpenseCtrl } from "../resources/ExpenseCtrl";
 
 import { Auth } from "../resources/Auth";
 import { inject } from "aurelia";
 import { IRouteableComponent, Parameters } from "@aurelia/router";
+import { ExpenseCtrl } from "../resources/ExpenseCtrl";
 
 interface ExpenseView extends Expense {
     isSelected: boolean,
@@ -18,7 +18,7 @@ interface ExpenseView extends Expense {
 @inject(Auth)
 export class Expenses implements IRouteableComponent {
     canLoad() {
-        if (this.auth.isAuthenticated()) {
+        if (this.auth.isLoggedIn) {
             return true;
         } else { return '/login'; }
     }
@@ -32,7 +32,7 @@ export class Expenses implements IRouteableComponent {
             this.ownerId = Number.parseInt(id);
         } else {
             this.kind = 'user';
-            this.ownerId = this.auth.userId();
+            this.ownerId = this.auth.uId();
         }
         this.newDate = new Date().toISOString().split('T')[0];
         this.categories = await CategoryCtrl.readAll(this.kind as 'user' | 'group', this.ownerId);

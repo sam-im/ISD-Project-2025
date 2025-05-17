@@ -4,7 +4,6 @@ import { inject } from "aurelia";
 import { GroupCtrl } from "../resources/GroupCtrl";
 import { Group } from "../global/Group";
 import { User } from "../global/User";
-import { UserCtrl } from "../resources/UserCtrl";
 import { NewCategory } from "../global/Category";
 import { CategoryCtrl } from "../resources/CategoryCtrl";
 import { CategoryView } from "./Categories";
@@ -12,7 +11,7 @@ import { CategoryView } from "./Categories";
 @inject(Auth)
 export class GroupView implements IRouteableComponent {
     canLoad() {
-        if (this.auth.isAuthenticated()) {
+        if (this.auth.isLoggedIn) {
             return true;
         } else { return '/login'; }
     }

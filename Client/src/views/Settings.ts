@@ -9,7 +9,7 @@ import { CurrencyCtrl } from "../resources/CurrencyCtrl";
 @inject(Auth)
 export class Settings implements IRouteableComponent {
     canLoad() {
-        if (this.auth.isAuthenticated()) {
+        if (this.auth.isLoggedIn) {
             return true;
         } else { return '/login'; }
     }
@@ -26,7 +26,7 @@ export class Settings implements IRouteableComponent {
 
     async refreshView() {
         this.currencies = await CurrencyCtrl.readAll();
-        this.user = await UserCtrl.read(this.auth.user.username);
+        this.user = await UserCtrl.read(this.auth.uName());
         const userCurrency = this.user.prefCurrency;
         this.selectedCurrency = this.currencies.find(c => c.id === userCurrency?.id) ?? null;
     }

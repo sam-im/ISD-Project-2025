@@ -5,7 +5,7 @@ import { IRouteableComponent } from "@aurelia/router";
 @inject(Auth)
 export class Login implements IRouteableComponent {
     canLoad() {
-        if (this.auth.isAuthenticated()) {
+        if (this.auth.isLoggedIn) {
             return '/';
         } else {
             return true;
@@ -17,7 +17,7 @@ export class Login implements IRouteableComponent {
 
     constructor(private auth: Auth) {}
 
-    login() {
-        this.auth.authenticate(this.usernameField, this.passwordField);
+    async login() {
+        await this.auth.authenticate(this.usernameField, this.passwordField);
     }
 }

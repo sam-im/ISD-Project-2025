@@ -11,7 +11,7 @@ export interface CategoryView extends Category {
 @inject(Auth)
 export class Categories implements IRouteableComponent {
     canLoad() {
-        if (this.auth.isAuthenticated()) {
+        if (this.auth.isLoggedIn) {
             return true;
         } else { return '/login'; }
     }
@@ -25,7 +25,7 @@ export class Categories implements IRouteableComponent {
             this.ownerId = Number.parseInt(id);
         } else {
             this.kind = 'user';
-            this.ownerId = this.auth.userId();
+            this.ownerId = this.auth.uId();
         }
 
         this.newName = "";
