@@ -15,7 +15,7 @@ export class ReceiptRouter {
             .get((req, res) => this.readReceiptFile(req, res))
             .delete((req, res) => this.deleteReceipt(req, res));
 
-        this.router.route('/expense/:id/receipts/')
+        this.router.route('/expense/:id/receipts')
             .post((req, res) => this.createReceipt(req, res));
     }
 

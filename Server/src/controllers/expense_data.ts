@@ -74,10 +74,10 @@ export const selectExpense = async (authUser: User, id: string): Promise<Expense
         WHERE e._id = $1
             AND (
                 ue._owner_id = $2
-                OR (
-                    g._owner_id = $2
-                    OR $2 = ANY(COALESCE(g._members, '{}'))
-                ))
+                OR (g._owner_id = $2
+                    OR EXISTS (
+                        SELECT 1 FROM _member_of m
+                        WHERE m._group_id = g._id AND m._user_id = $2 )))
         LIMIT 1;
     `;
 
@@ -90,8 +90,10 @@ export const selectExpense = async (authUser: User, id: string): Promise<Expense
         SELECT  e._id,
                 e._date,
                 e._amount,
+                e._currency_id AS _currency_id,
                 c._code AS _currency_code,
                 c._name AS _currency_name,
+                e._category_id AS _category_id,
                 cat._name AS _category_name,
                 e._description,
                 e._creation_time
@@ -106,7 +108,7 @@ export const selectExpense = async (authUser: User, id: string): Promise<Expense
         const r = res.rows.pop();
         const cur = new Currency(r._currency_id, r._currency_code, r._currency_name);
         const cat = r._category_id ? new Category(r._category_id, r._category_name) : null;
-        const rec = await selectReceipts(id) ?? [];
+        const rec = await selectReceipts(authUser, id) ?? [];
         return new Expense(r._id, r._date, r._amount, cur, cat, r._description, rec, r._creation_time);
     }
     return null;
@@ -186,7 +188,7 @@ export const selectExpenses = async (authUser: User, kind: 'user' | 'group', own
                 return 0;
             }
         });
-//        let cutRows = sortedRows.slice(limit * page, (limit * page) + limit);
+        // let cutRows = sortedRows.slice(limit * page, (limit * page) + limit);
         return sortedRows.map(r => {
             const cu = new Currency(r._currency._id, r._currency._code, r._currency._name);
             const ca = r._category ? new Category(r._category._id, r._category._name) : null;

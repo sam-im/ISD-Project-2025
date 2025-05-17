@@ -83,7 +83,7 @@ export const selectGroup = async (authUser: User, groupId: number): Promise<Grou
         const r = res.rows.pop();
         const owner = new User(
             r._owner._id,
-            r._owner._name,
+            r._owner._username,
             r._owner._currency_id ? new Currency(
                 r._owner._currency_id,
                 r._owner._currency_code,
@@ -197,7 +197,7 @@ export const selectGroups = async (authUser: User, userId: number): Promise<Grou
             for(const r of res.rows) {
                 const owner = new User(
                     r._owner._id,
-                    r._owner._name,
+                    r._owner._username,
                     r._owner._currency_id ? new Currency(
                         r._owner._currency_id,
                         r._owner._currency_code,

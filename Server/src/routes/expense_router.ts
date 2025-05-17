@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import { selectExpenses, insertExpense, updateExpense, deleteExpense, selectExpense } from '../controllers/expense_data';
 import { Expense, newExpenseFromBody} from '../models/expense';
 import { AuthenticatedRequest, checkSession } from '../controllers/auth';
+import { isValidUuidV4 } from '../models/utils';
 
 export class ExpenseRouter {
     router: Router;
@@ -52,7 +53,8 @@ export class ExpenseRouter {
         const kind = req.params.kind;
         const id = Number.parseInt(req.params.owner_id)
 
-        if (!(kind === 'user' || kind === 'group')
+        if (!authUser
+            || !(kind === 'user' || kind === 'group')
             || isNaN(id))
         {
             res.status(400).send();
@@ -76,7 +78,10 @@ export class ExpenseRouter {
         const authUser = (req as AuthenticatedRequest).user;
         const id = req.params.id;
 
-        if (!id) {
+        if (!id
+            || !authUser
+            || !isValidUuidV4(id)
+        ) {
             res.status(400).send();
             return;
         }
@@ -98,7 +103,9 @@ export class ExpenseRouter {
         const authUser = (req as AuthenticatedRequest).user;
         let e = Expense.fromReq(req);
 
-        if (!e) {
+        if (!e
+            || !authUser
+        ) {
             res.status(400).send();
             return;
         }
