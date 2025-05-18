@@ -34,11 +34,11 @@ export class Group {
             members,
             invites
         } = req.body;
-        owner = User.fromReq(owner);
+        owner = owner as User;
         members = members.map((m: any) => User.fromReq(m)) ?? [];
-        invites = members.map((i: any) => User.fromReq(i)) ?? [];
+        invites = invites.map((i: any) => User.fromReq(i)) ?? [];
 
-        if (typeof(id) === 'number' && Number.isNaN(id)
+        if (typeof(id) === 'number' && !isNaN(id)
             && typeof(name) === 'string' && name.length < 64
             && typeof(description) === 'string' && description.length < 500
             && owner && members && invites

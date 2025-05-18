@@ -111,7 +111,7 @@ export const selectGroup = async (authUser: User, groupId: number): Promise<Grou
                 ) : null
             )) : [];
 
-        return new Group(r._id, r._name, r._description, owner, members, invites);
+        return new Group(r._id, r._name, r._desc, owner, members, invites);
     }
     return null;
 };
@@ -236,11 +236,11 @@ export const selectGroups = async (authUser: User, userId: number): Promise<Grou
 export const updateGroup = async (authUser: User, g: Group): Promise<boolean> => {
     // SAFETY: checking if the `authUser` is the owner of Group
     const query = `
-        UPDATE _group g
-        SET g._name = $3,
-            g._desc = $4
-        WHERE g._id = $1
-            AND g._owner_id = $2;
+        UPDATE _group
+        SET _name = $3,
+            _desc = $4
+        WHERE _id = $1
+            AND _owner_id = $2;
     `;
     const res = await executeQuery(query, [g.id, authUser.id, g.name, g.description]);
     if (res && res.rowCount === 1) {

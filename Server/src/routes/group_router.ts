@@ -92,7 +92,7 @@ export class GroupRouter {
         const param_id = Number.parseInt(req.params.id);
         const g = Group.fromReq(req);
 
-        if (!g || g.id === param_id) {
+        if (!authUser || !g || g.id !== param_id) {
             res.status(400).send();
             return;
         }
