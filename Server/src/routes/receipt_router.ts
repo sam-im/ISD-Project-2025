@@ -1,8 +1,14 @@
-import { Request, Response, Router } from "express";
+import { json, Request, Response, Router } from "express";
 import { newReceiptfromBody } from "../models/receipt";
 import { insertReceipt, deleteReceipt, selectReceiptFile } from "../controllers/receipt_data";
 import { isValidUuidV4 as isValidUuidV4 } from "../models/utils";
 import { AuthenticatedRequest, checkSession } from "../controllers/auth";
+import multer from "multer";
+
+const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 10 * 1024 * 1024 }
+});
 
 export class ReceiptRouter {
     router: Router;
@@ -11,21 +17,25 @@ export class ReceiptRouter {
         this.router = Router();
         this.router.use(checkSession);
 
+        this.router.route('/expense/:id/receipts')
+            .post(
+                upload.single('file'),
+                (req, res) => this.createReceipt(req, res)
+            );
+
+        this.router.use(json());
         this.router.route('/receipt/:id')
             .get((req, res) => this.readReceiptFile(req, res))
             .delete((req, res) => this.deleteReceipt(req, res));
-
-        this.router.route('/expense/:id/receipts')
-            .post((req, res) => this.createReceipt(req, res));
     }
 
     createReceipt(req: Request, res: Response) {
         const authUser = (req as AuthenticatedRequest).user;
-        const eId = Number.parseInt(req.params.id);
+        const eId = req.params.id;
         const nreceipt = newReceiptfromBody(req);
 
         if (!authUser
-            || !eId
+            || !isValidUuidV4(eId)
             || !nreceipt
         ) {
             res.status(400).send();
@@ -58,8 +68,10 @@ export class ReceiptRouter {
 
         const prom = selectReceiptFile(authUser, rId);
         prom.then(f => {
-            if(f) {
-                res.status(200).json(f);
+            if (f) {
+                res.header('Content-Type', 'application/pdf');
+                res.setHeader('Content-Disposition', 'inline; filename="receipt.pdf"');
+                res.status(200).send(Buffer.from(f));
             } else {
                 res.status(404).send();
             }

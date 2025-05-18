@@ -34,14 +34,7 @@
           <label>Receipts:</label>
           <div class="image-list">
             <template if.bind="receiptsField">
-              <div class="image-box" repeat.for="file of receiptsField">
-                <template if.bind="file.endsWith('.pdf')">
-                  <embed src.bind="file" type="application/pdf" />
-                </template>
-                <template else>
-                  <img src.bind="file" />
-                </template>
-              </div>
+              <div class="image-box" repeat.for="receipt of receiptsField" click.trigger="open(receipt)">PDF</div>
             </template>
             <label class="image-box add-image">
               <span class="plus">+</span>
@@ -125,13 +118,11 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
+      cursor: pointer;
     }
 
-    .image-box img,
-    .image-box embed {
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: contain;
+    .image-box:hover {
+      background-color: var(--bg0_h);
     }
 
     .add-image {

@@ -1,5 +1,4 @@
 import { Request } from "express";
-import { isUint8Array } from "util/types";
 
 export class Receipt {
     id: string;
@@ -26,21 +25,16 @@ export type NewReceipt = Omit<Receipt, 'id' | 'size'> & {
 };
 
 export const newReceiptfromBody = (req: Request): NewReceipt | null => {
-    const {
-        mimeType,
-        bytes
-    } = req.body;
+    const file = (req as any).file as Express.Multer.File | undefined;
 
-    if (typeof(mimeType) === 'string' // TODO
-        && mimeType.length < 30
-        && isUint8Array(bytes)
-        && bytes.length < 10 * 1024 * 1024
-       )
-    {
-        return {
-            mimeType: mimeType,
-            bytes: bytes
-        };
+    if (!file
+        || file.mimetype !== 'application/pdf'
+       ){
+        return null;
     }
-    return null;
+
+    return {
+        mimeType: file.mimetype,
+        bytes: new Uint8Array(file.buffer)
+    }
 };

@@ -23,9 +23,13 @@ export class Expense {
             ? { id: j.category.id, name: j.category.name }
             : null;
         e.receipts = j.receipts
-            ? j.receipts.map((r: any) => { r.id, r.mimeType, r.size })
+            ? j.receipts.map((r: any) => ({
+                id: r.id,
+                mimeType: r.mimeType,
+                size: r.size
+            }))
             : [];
-        e.creationTime = new Date(j.creationTime);
+        e.creationTime = j.creationTime
         return e;
     }
 }

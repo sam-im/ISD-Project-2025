@@ -15,6 +15,9 @@ class RootLevel {
     constructor() {
         this.router = Router();
 
+
+        this.router.use('/api', receiptRouter);
+
         this.router.use(json());
 
         this.router.use('/api', sessionRouter);
@@ -23,7 +26,6 @@ class RootLevel {
         this.router.use('/api', exchangerateRouter);
         this.router.use('/api', expenseRouter);
         this.router.use('/api', groupRouter);
-        this.router.use('/api', receiptRouter);
         this.router.use('/api', userRouter);
     }
 }

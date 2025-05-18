@@ -5,13 +5,16 @@ export class ReceiptCtrl {
     static url = 'http://localhost:8000/api';
 
     static async createReceipt(expenseId: string, r: NewReceipt): Promise<void> {
+        let formData = new FormData();
+        formData.append('file', r.file);
+
         await fetch(`${this.url}/expense/${expenseId}/receipts`, {
             method: 'POST',
             headers: {
                 'Authorization': authHeader(),
-                'Content-Type': 'application/json'
+                // 'Content-Type': 'multipart/form-data'
             },
-            body: JSON.stringify(r)
+            body: formData
         });
     }
 
