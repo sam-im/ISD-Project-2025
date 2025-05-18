@@ -47,8 +47,7 @@
               <span class="plus">+</span>
               <input type="file"
                      files.bind="newFile"
-                     multiple
-                     accept="image/*,application/pdf"
+                     accept="application/pdf"
                      class="hidden" />
             </label>
           </div>
@@ -57,7 +56,7 @@
 
       <div class="button-row">
         <button click.trigger="update()">Update</button>
-        <button click.trigger="cancel()">Cancel</button>
+        <button click.trigger="back()">Back</button>
       </div>
     </div>
   </div>
@@ -137,7 +136,6 @@
 
     .add-image {
       cursor: pointer;
-      background-color: #f9f9f9;
       transition: background-color 0.2s;
     }
 
@@ -147,7 +145,7 @@
 
     .plus {
       font-size: 1.5rem;
-      color: #aaa;
+      color: var(--gray);
     }
 
     .hidden {

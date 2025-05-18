@@ -5,8 +5,8 @@ import { CategoryCtrl } from "../resources/CategoryCtrl";
 import { CurrencyCtrl } from "../resources/CurrencyCtrl";
 
 import { Auth } from "../resources/Auth";
-import { inject } from "aurelia";
-import { IRouteableComponent, Parameters } from "@aurelia/router";
+import { inject, resolve } from "aurelia";
+import { IRouteableComponent, IRouter, Parameters } from "@aurelia/router";
 import { ExpenseCtrl } from "../resources/ExpenseCtrl";
 
 interface ExpenseView extends Expense {
@@ -17,6 +17,7 @@ interface ExpenseView extends Expense {
 
 @inject(Auth)
 export class Expenses implements IRouteableComponent {
+
     canLoad() {
         if (this.auth.isLoggedIn) {
             return true;
@@ -36,6 +37,8 @@ export class Expenses implements IRouteableComponent {
         }
         await this.refreshView();
     }
+
+    private router: IRouter = resolve(IRouter);
 
     kind: 'user' | 'group';
     ownerId: number;
@@ -113,5 +116,7 @@ export class Expenses implements IRouteableComponent {
         }
     }
 
-    details() {}
+    details(e: Expense) {
+        this.router.load(`/expense/${this.kind}/${this.ownerId}/${e.id}`);
+    }
 }

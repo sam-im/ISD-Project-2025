@@ -3,12 +3,13 @@ import { Currency } from "../global/Currency";
 import { CategoryCtrl } from "../resources/CategoryCtrl";
 import { CurrencyCtrl } from "../resources/CurrencyCtrl";
 
-import { inject } from "aurelia";
+import { inject, resolve } from "aurelia";
 import { Auth } from "../resources/Auth";
-import { IRouteableComponent, Parameters } from "@aurelia/router";
+import { IRouteableComponent, IRouter, Parameters } from "@aurelia/router";
 import { Expense } from "../global/Expense";
 import { ExpenseCtrl } from "../resources/ExpenseCtrl";
-import { Receipt } from "../global/Receipt";
+import { Receipt, NewReceipt } from "../global/Receipt";
+import { ReceiptCtrl } from "../resources/ReceiptCtrl";
 
 @inject(Auth)
 export class ExpenseView implements IRouteableComponent {
@@ -19,11 +20,13 @@ export class ExpenseView implements IRouteableComponent {
     }
 
     async loading(params: Parameters) {
-        this.param_id = params.id as string;
         this.kind = params.kind as 'user' | 'group';
         this.owner_id = Number.parseInt(params.owner_id as string);
+        this.param_id = params.id as string;
         await this.refreshView();
     }
+
+    private router: IRouter = resolve(IRouter);
 
     param_id: string;
     kind: 'user' | 'group';
@@ -67,12 +70,18 @@ export class ExpenseView implements IRouteableComponent {
         this.expense.description = this.descriptionField;
         ExpenseCtrl.update(this.expense);
         if (this.newFile) {
-            await this.createReceipt(this.newFile);
+            await this.createReceipt(this.param_id, this.newFile);
         }
         this.refreshView();
     }
 
-    async createReceipt(_f: File) {}
+    async createReceipt(id: string, f: File) {
+        const bytes = await f.arrayBuffer();
+        const r: NewReceipt = { mimeType: 'application/pdf', bytes: bytes };
+        ReceiptCtrl.createReceipt(id, r);
+    }
     deleteReceipt() {}
-    back() {}
+    back() {
+        this.router.back();
+    }
 }

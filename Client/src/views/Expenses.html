@@ -15,7 +15,6 @@
       <option repeat.for="ca of categories" model.bind="ca">${ca.name}</option>
     </select>
 
-    <button type="button" click.trigger="details()">Details</button>
     <button type="button" click.trigger="create()">Create</button>
   </div>
 
@@ -47,6 +46,7 @@
             <td>${e.description}</td>
             <td>${e.category.name}</td>
             <td>
+              <button click.trigger="details(e)">Details</button>
               <button click.trigger="update(e)">&#128394;</button>
               <button click.trigger="delete(e)">&#10060;</button>
             </td>
