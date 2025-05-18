@@ -9,13 +9,14 @@ export class ExpenseRouter {
 
     constructor() {
         this.router = Router();
-        this.router.use(checkSession);
 
         this.router.route('/expense/:id')
+            .all(checkSession)
             .get((req, res) => { this.readExpense(req, res) })
             .put((req, res) => { this.updateExpense(req, res) })
             .delete((req, res) => { this.deleteExpense(req, res) });
         this.router.route('/expenses/:kind/:owner_id')
+            .all(checkSession)
             .get((req, res) => { this.readExpenses(req, res) })
             .post((req, res) => { this.createExpense(req, res) });
     }

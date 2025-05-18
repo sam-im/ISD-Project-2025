@@ -7,11 +7,12 @@ export class CurrencyRouter {
 
     constructor() {
         this.router = Router();
-        this.router.use(checkSession);
 
         this.router.route('/currencies')
+            .all(checkSession)
             .get((req, res) => this.readCurrencies(req, res));
         this.router.route('/currency/:id')
+            .all(checkSession)
             .get((req, res) => this.readCurrency(req, res));
     }
 

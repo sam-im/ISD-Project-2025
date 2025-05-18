@@ -7,12 +7,13 @@ export class GroupRouter {
     router: Router;
     constructor() {
         this.router = Router();
-        this.router.use(checkSession);
 
         this.router.route('/groups/:owner_id')
+            .all(checkSession)
             .get((req, res) => this.readGroups(req, res))
             .post((req, res) => this.createGroup(req, res));
         this.router.route('/group/:id')
+            .all(checkSession)
             .get((req, res) => this.readGroup(req, res))
             .put((req, res) => this.updateGroup(req, res))
             .delete((req, res) => this.deleteGroup(req, res));

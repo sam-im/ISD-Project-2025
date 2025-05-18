@@ -8,12 +8,13 @@ export class CategoryRouter {
 
     constructor() {
         this.router = Router();
-        this.router.use(checkSession);
 
         this.router.route('/category/:id')
+            .all(checkSession)
             .put((req, res) => this.updateCategory(req, res))
             .delete((req, res) => { this.deleteCategory(req, res) });
         this.router.route('/categories/:kind/:owner_id')
+            .all(checkSession)
             .get((req, res) => { this.readCategories(req, res) })
             .post((req, res) => { this.createCategory(req, res) });
     }

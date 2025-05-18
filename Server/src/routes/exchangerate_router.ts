@@ -7,9 +7,9 @@ export class ExchangeRateRouter {
 
     constructor() {
         this.router = Router();
-        this.router.use(checkSession);
 
         this.router.route('/exchangerate/:from/:to')
+            .all(checkSession)
             .get((req, res) => this.readRate(req, res));
     }
 

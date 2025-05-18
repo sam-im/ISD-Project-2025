@@ -15,16 +15,17 @@ export class ReceiptRouter {
 
     constructor() {
         this.router = Router();
-        this.router.use(checkSession);
 
         this.router.route('/expense/:id/receipts')
+            .all(checkSession)
             .post(
                 upload.single('file'),
                 (req, res) => this.createReceipt(req, res)
             );
 
-        this.router.use(json());
+        // this.router.use(json());
         this.router.route('/receipt/:id')
+            .all(checkSession)
             .get((req, res) => this.readReceiptFile(req, res))
             .delete((req, res) => this.deleteReceipt(req, res));
     }
