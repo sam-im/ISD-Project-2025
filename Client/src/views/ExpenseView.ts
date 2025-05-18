@@ -58,8 +58,9 @@ export class ExpenseView implements IRouteableComponent {
         this.currencyField = this.currencies.find(c => c.id === this.expense.currency.id);
         this.categoryField = this.categories.find(c => c.id === this.expense.category?.id) ?? null;
         this.descriptionField = this.expense.description;
-
         this.receiptsField = this.expense.receipts;
+
+        this.newFile = null;
     }
 
     async update() {
