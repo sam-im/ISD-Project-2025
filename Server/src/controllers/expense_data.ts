@@ -192,7 +192,11 @@ export const selectExpenses = async (authUser: User, kind: 'user' | 'group', own
         return sortedRows.map(r => {
             const cu = new Currency(r._currency._id, r._currency._code, r._currency._name);
             const ca = r._category ? new Category(r._category._id, r._category._name) : null;
-            const recs: Receipt[] = r._receipts ? r._receipts.map((rec: any) => { new Receipt(rec._id, rec._mimetype, rec._size) }) : [];
+            const recs: Receipt[] = Array.isArray(r._receipts)
+                ? r._receipts.map((rec: any) =>
+                    new Receipt(rec._id, rec._mimetype, rec._size)
+                )
+                : [];
             return new Expense(r._id, r._date, r._amount, cu, ca, r._description, recs, r._creation_time);
         });
     }

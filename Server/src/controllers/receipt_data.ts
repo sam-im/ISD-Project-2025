@@ -2,12 +2,12 @@ import { NewReceipt, Receipt } from "../models/receipt";
 import { User } from "../models/user";
 import { executeQuery } from "./utils";
 
-export const insertReceipt = async (authUser: User, r: NewReceipt, eId: number): Promise<string | null> => {
+export const insertReceipt = async (authUser: User, r: NewReceipt, eId: string): Promise<string | null> => {
     const authQuery = `
         SELECT 1
         FROM _expense e
-            LEFT JOIN _user_expense ue ON e._id = ue._expense_id
-            LEFT JOIN _group_expense ge ON e._id = ge._expense_id
+            LEFT JOIN _user_expense ue ON e._id = ue._id
+            LEFT JOIN _group_expense ge ON e._id = ge._id
             LEFT JOIN _group g ON ge._owner_id = g._id
         WHERE e._id = $1
         AND (
