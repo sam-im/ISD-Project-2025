@@ -35,6 +35,9 @@ button:hover {
       background-color: var(--fg4);
       color: var(--bg0_h);
 }
+select, input, textarea {
+      background-color: var(--bg0_h)
+}
 a {
       color: inherit;
       text-decoration: none;
