@@ -77,15 +77,19 @@ export class ExpenseView implements IRouteableComponent {
 
     async createReceipt(id: string, f: File) {
         const r: NewReceipt = { file: f[0] };
-        ReceiptCtrl.createReceipt(id, r);
+        await ReceiptCtrl.createReceipt(id, r);
+        this.refreshView();
     }
+
     async open(r: Receipt) {
         const file = await ReceiptCtrl.readReceiptFile(r);
         const url = URL.createObjectURL(file);
         window.open(url, "_blank");
         setTimeout(() => URL.revokeObjectURL(url), 60_000);
     }
+
     deleteReceipt() {}
+
     back() {
         this.router.back();
     }
