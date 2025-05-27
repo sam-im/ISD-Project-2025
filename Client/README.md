@@ -5,10 +5,13 @@
 `npm start`
 
 # Folder structure
-src
+```src
 ├── global:         domain models
 ├── main.ts:        entrypoint
 ├── my-app.css:     shared styles
 ├── my-app.html:    viewport
 ├── my-app.ts:      router
-└── views:          all views 
+└── views:          all views ```
+
+# UML diagram
+![UML diagram](./uml.png)
